@@ -275,7 +275,13 @@ PRODUCT_PACKAGES += \
     SettingsProviderOverlay2201116SR \
     SettingsProviderOverlay2201116PG \
     SettingsProviderOverlay2201116PI \
-    SettingsOverlay2201116SR
+    SettingsOverlay2201116SR \
+    WifiOverlay2201116SG \
+    WifiOverlay2201116SC \
+    WifiOverlay2201116SI \
+    WifiOverlay2201116SR \
+    WifiOverlay2201116PG \
+    WifiOverlay2201116PI
 
 PRODUCT_PACKAGES += \
     EuiccOverlay2201116SR
