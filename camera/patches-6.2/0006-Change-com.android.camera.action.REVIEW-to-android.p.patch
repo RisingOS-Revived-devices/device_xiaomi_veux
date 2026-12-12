@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Arian <arian.kulmer@web.de>
+Date: Fri, 4 Dec 2026 12:00:00 +0300
+Subject: [PATCH] Change com.android.camera.action.REVIEW to android.provider.action.REVIEW
+
+This is the standard intent for review actions
+
+Ported to 6.2.000360.1: the action string now lives only in
+z/w0.a() (GalleryHelper.getReviewIntent); the 5.3 constant in a6 is gone.
+---
+ smali/z/w0.smali | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/smali/z/w0.smali b/smali/z/w0.smali
+index ae13a2d6fbf27adbea7d1b61255103dc89d1cca2..258ade725f9a406a98ef36d8ae79860f5b742dee 100644
+--- a/smali/z/w0.smali
++++ b/smali/z/w0.smali
+@@ -87,7 +87,7 @@
+ 
+     const/4 v4, 0x0
+ 
+-    const-string v5, "com.android.camera.action.REVIEW"
++    const-string v5, "android.provider.action.REVIEW"
+ 
+     if-eqz v1, :cond_0
+ 
+@@ -131,7 +131,7 @@
+     :cond_1
+     new-array v1, v4, [Ljava/lang/Object;
+ 
+-    const-string v6, "gotoGallery: com.android.camera.action.REVIEW"
++    const-string v6, "gotoGallery: android.provider.action.REVIEW"
+ 
+     invoke-static {v3, v6, v1}, Lcom/android/camera/log/Log;->d(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+ 
+-- 
+2.53.0
+

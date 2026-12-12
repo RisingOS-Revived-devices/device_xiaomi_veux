@@ -1,0 +1,121 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: acerhizmq <acerhizm@protonmail.com>
+Date: Sat, 5 Dec 2026 15:22:25 +0300
+Subject: [PATCH 200/210] Map removed modes to photo
+
+The strip patches (0201-0210) unregister 15 mode ids: 0xa4 Cinemaster,
+0xb9/0xd2 Clone, 0xbc Super Moon, 0xbd Dolly zoom, 0xcc Dual video,
+0xcf/0xd0/0xd3/0xd4/0xd5/0xd9 Film gallery and film modes, 0xd6 Night
+video, 0xe3 Cinematic, 0xe5 EquipStreet. Camera throws "invalid module
+index" when a StartControl targets an unregistered id, so a saved last
+mode from 5.0 or older prefs, an intent or a suggestion pointing at one of
+them would crash.
+
+StartControl.mapRemovedMode() returns 0xa3 (photo) for those ids and the
+id unchanged otherwise. The StartControl constructor passes every target
+mode through it. e0/p.B() (saved last mode per intent type) replaces a
+removed saved id with that intent type's default, e0/p.D(type): video
+(0xa2) for the video intent types 2 and 6, photo (0xa3) otherwise, and
+rewrites the pref.
+---
+ smali/e0/p.smali                              | 29 +++++++++++++++
+ .../module/loader/base/StartControl.smali     | 36 +++++++++++++++++++
+ 2 files changed, 65 insertions(+)
+
+diff --git a/smali/e0/p.smali b/smali/e0/p.smali
+index d369662c..495ec31b 100644
+--- a/smali/e0/p.smali
++++ b/smali/e0/p.smali
+@@ -552,6 +552,35 @@
+ 
+     move-result v1
+ 
++    invoke-static {v1}, Lcom/android/camera/module/loader/base/StartControl;->mapRemovedMode(I)I
++
++    move-result v2
++
++    if-eq v2, v1, :cond_removed
++
++    invoke-static {p1}, Le0/p;->D(I)I
++
++    move-result v2
++
++    invoke-virtual {p0}, Lb9/a;->f()Lb9/a;
++
++    new-instance v1, Ljava/lang/StringBuilder;
++
++    invoke-direct {v1, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
++
++    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object p1
++
++    invoke-virtual {p0, v2, p1}, Lb9/a;->o(ILjava/lang/String;)Lb9/a;
++
++    invoke-virtual {p0}, Lb9/a;->b()V
++
++    return v2
++
++    :cond_removed
+     const/16 v2, 0xa5
+ 
+     if-ne v1, v2, :cond_0
+diff --git a/smali_classes2/com/android/camera/module/loader/base/StartControl.smali b/smali_classes2/com/android/camera/module/loader/base/StartControl.smali
+index 96863815..2c44a161 100644
+--- a/smali_classes2/com/android/camera/module/loader/base/StartControl.smali
++++ b/smali_classes2/com/android/camera/module/loader/base/StartControl.smali
+@@ -44,6 +44,10 @@
+ 
+     iput-boolean v0, p0, Lcom/android/camera/module/loader/base/StartControl;->mNeedSwitch:Z
+ 
++    invoke-static {p1}, Lcom/android/camera/module/loader/base/StartControl;->mapRemovedMode(I)I
++
++    move-result p1
++
+     iput p1, p0, Lcom/android/camera/module/loader/base/StartControl;->mTargetMode:I
+ 
+     return-void
+@@ -59,6 +63,38 @@
+     return-object v0
+ .end method
+ 
++.method public static mapRemovedMode(I)I
++    .locals 0
++
++    sparse-switch p0, :sswitch_data_0
++
++    return p0
++
++    :sswitch_0
++    const/16 p0, 0xa3
++
++    return p0
++
++    :sswitch_data_0
++    .sparse-switch
++        0xa4 -> :sswitch_0
++        0xb9 -> :sswitch_0
++        0xbc -> :sswitch_0
++        0xbd -> :sswitch_0
++        0xcc -> :sswitch_0
++        0xcf -> :sswitch_0
++        0xd0 -> :sswitch_0
++        0xd2 -> :sswitch_0
++        0xd3 -> :sswitch_0
++        0xd4 -> :sswitch_0
++        0xd5 -> :sswitch_0
++        0xd6 -> :sswitch_0
++        0xd9 -> :sswitch_0
++        0xe3 -> :sswitch_0
++        0xe5 -> :sswitch_0
++    .end sparse-switch
++.end method
++
+ .method public static needReset(I)Z
+     .locals 1
+ 
+-- 
+2.53.0
+

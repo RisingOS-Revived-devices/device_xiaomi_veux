@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: acerhizmq <acerhizm@protonmail.com>
+Date: Sat, 12 Dec 2026 23:00:00 +0300
+Subject: [PATCH 211/211] [R1474] Remove Portrait HDR
+
+The HDR component b0/t offers Portrait (0xab) HDR when the bokeh HDR
+check in w5/c.S passes. On veux that check passes through the n0() /
+G8 config path even though the HAL has no supportedBokehHdr tag, so
+Portrait showed an HDR button. Portrait now takes the same exit as
+modes without HDR (:goto_9): the item list stays empty, so the button
+is hidden and getComponentValue() returns "off" even for a saved "on".
+Photo, Pro and video HDR are unchanged.
+---
+ smali/b0/t.smali | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/smali/b0/t.smali b/smali/b0/t.smali
+index 07b90fe..e8a5fa6 100644
+--- a/smali/b0/t.smali
++++ b/smali/b0/t.smali
+@@ -346,7 +346,7 @@
+ 
+     const-string v10, "off"
+ 
+-    if-eq v0, v6, :cond_11
++    if-eq v0, v6, :goto_9
+ 
+     const/16 v6, 0xaf
+ 
+-- 
+2.53.0
+

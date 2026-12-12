@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Arian <arian.kulmer@web.de>
+Date: Fri, 4 Dec 2026 12:00:00 +0300
+Subject: [PATCH] Disable Xiaomi AI SDK tracking by default
+
+Ported to 6.2.000360.1. The AIVS SDK config class (5.3
+com/xiaomi/ai/core/a) is obfuscated to Mc/d in 6.2; its default table is
+the same (asr.*, tts.*, track.*). In Mc/d.a(Loc/d;) v5 holds true and
+v7 holds false, so pass v7 for "track.enable".
+---
+ smali_classes5/Mc/d.smali | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/smali_classes5/Mc/d.smali b/smali_classes5/Mc/d.smali
+index ce31d965deba2f6c48cb9d1180cb4bc37439d514..44852400eef69d98d229295e64ddb25be4185a77 100644
+--- a/smali_classes5/Mc/d.smali
++++ b/smali_classes5/Mc/d.smali
+@@ -530,7 +530,7 @@
+ 
+     const-string v0, "track.enable"
+ 
+-    invoke-virtual {v6, v0, v5}, Lcom/android/camera/fragment/beauty/o;->h(Ljava/lang/String;Z)V
++    invoke-virtual {v6, v0, v7}, Lcom/android/camera/fragment/beauty/o;->h(Ljava/lang/String;Z)V
+ 
+     const-string v0, "track.max_track_data_size"
+ 
+-- 
+2.53.0
+

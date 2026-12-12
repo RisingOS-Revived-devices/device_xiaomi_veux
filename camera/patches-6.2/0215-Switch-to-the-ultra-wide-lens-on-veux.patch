@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: acerhizmq <acerhizm@protonmail.com>
+Date: Sat, 12 Dec 2026 23:59:00 +0300
+Subject: [PATCH 215/215] [R0407] Switch to the ultra-wide lens on veux
+
+With 0212/0214 the Photo toggle shows 0.6x, but tapping it did
+nothing. In 6.2, G6/c.r() (lens level l >= 3) enables app-side lens
+switching on multi-lens devices; SAT itself is O0(), which stays off.
+veux.l1() returned -1, so l was 1 and r() false:
+- u5/c.N5() kept the Photo zoom range at [1.0, max], so 0.6 was
+  clamped back to 1.0 and the zoom never changed;
+- Camera2Module.isCameraSwitchingDuringZoomingAllowed() and the k0/a
+  camera-id choice never switched to the ultra-wide id.
+5.0 gave veux getSupportedOpticalZoomRatioCombination = 3, and stock
+non-SAT phones with an ultra-wide (Beryl_in, redmi_phone4, onyx) use
+l1() = 3. veux now does too: the range starts at 0.6, tapping 0.6
+switches to the ultra-wide camera and 1x/2x switch back to the wide.
+j4() from 0214 is no longer reached (its callers need q(), l <= 2).
+---
+ smali_classes3/veux.smali | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/smali_classes3/veux.smali b/smali_classes3/veux.smali
+index 3c33fa6..3b9a806 100644
+--- a/smali_classes3/veux.smali
++++ b/smali_classes3/veux.smali
+@@ -1935,11 +1935,11 @@
+ .end method
+ 
+ 
+-# R0407 veux=-1
++# R0407 veux=3 (5.0 getSupportedOpticalZoomRatioCombination=3; wide + ultra-wide lens switching)
+ .method public l1()I
+     .locals 1
+ 
+-    const/4 v0, -0x1
++    const/4 v0, 0x3
+ 
+     return v0
+ .end method
+-- 
+2.53.0
+

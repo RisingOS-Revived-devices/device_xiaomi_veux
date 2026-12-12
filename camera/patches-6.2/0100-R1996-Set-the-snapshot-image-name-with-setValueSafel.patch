@@ -1,0 +1,32 @@
+From 77130df9d48b7f96f8114d4f11c19856b6bd0e78 Mon Sep 17 00:00:00 2001
+From: acerhizmq <acerhizm@protonmail.com>
+Date: Sat, 5 Dec 2026 14:52:49 +0300
+Subject: [PATCH 100/102] [R1996] Set the snapshot image name with
+ setValueSafely
+
+veux has no xiaomi.snapshot.imageName tag. The plain CaptureRequest.Builder.set threw IllegalArgumentException, and its try only caught CameraAccessException. Use the same helper as the SIQE type write.
+---
+ .../camera/imagecodec/impl/VirtualCameraReprocessor.smali | 8 +-------
+ 1 file changed, 1 insertion(+), 7 deletions(-)
+
+diff --git a/smali_classes4/com/xiaomi/camera/imagecodec/impl/VirtualCameraReprocessor.smali b/smali_classes4/com/xiaomi/camera/imagecodec/impl/VirtualCameraReprocessor.smali
+index b4b9f6ef..8f065b82 100644
+--- a/smali_classes4/com/xiaomi/camera/imagecodec/impl/VirtualCameraReprocessor.smali
++++ b/smali_classes4/com/xiaomi/camera/imagecodec/impl/VirtualCameraReprocessor.smali
+@@ -2116,15 +2116,9 @@
+ 
+     sget-object v0, Lcom/xiaomi/camera/imagecodec/CaptureRequestVendorTags;->XIAOMI_IMAGE_NAME:Lcom/xiaomi/camera/imagecodec/VendorTag;
+ 
+-    invoke-virtual {v0}, Lcom/xiaomi/camera/imagecodec/VendorTag;->getKey()Ljava/lang/Object;
+-
+-    move-result-object v0
+-
+-    check-cast v0, Landroid/hardware/camera2/CaptureRequest$Key;
+-
+     move-object/from16 v4, v16
+ 
+-    invoke-virtual {v7, v0, v4}, Landroid/hardware/camera2/CaptureRequest$Builder;->set(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)V
++    invoke-static {v7, v0, v4}, Lcom/xiaomi/camera/imagecodec/CaptureRequestVendorTags;->setValueSafely(Landroid/hardware/camera2/CaptureRequest$Builder;Lcom/xiaomi/camera/imagecodec/VendorTag;Ljava/lang/Object;)V
+ 
+     :cond_4
+     sget-object v0, Lcom/xiaomi/camera/imagecodec/impl/VirtualCameraReprocessor;->TAG:Ljava/lang/String;

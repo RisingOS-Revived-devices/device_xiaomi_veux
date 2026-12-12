@@ -1,0 +1,518 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: acerhizmq <acerhizm@protonmail.com>
+Date: Sat, 5 Dec 2026 15:23:18 +0300
+Subject: [PATCH 203/210] [R0312,R0393,R0501] Remove the telephoto lens
+
+veux has no telephoto and no SAT. Every read of a5 (standalone tele lens
+selection), j5 (video zoom to tele / ultra tele) and v5 (tele in the SAT
+zoom map, through G6/c.O0) outside the device classes is replaced by
+false: the lens lists in b0/n0, k0/a, f0/N, data/data/j, the zoom sliders,
+Pro mode, slow motion, t5/d, w5/P, D3/c, B8/b, z3/y and G6/c.O0.
+
+Super tele has no mode in 6.2; it is the ultra_tele lens id, which only
+these tele paths and an HAL ultra-tele camera id (none on veux) select.
+libarcsat.so (SAT) is dropped from the vendor list separately.
+---
+ smali/b0/n0.smali                             | 16 +++-------
+ smali/com/android/camera/data/data/j.smali    |  8 ++---
+ .../features/mode/pro/photo/ProModule.smali   |  4 +--
+ .../dual/FragmentDualCameraAdjust.smali       | 12 ++-----
+ smali/f0/N.smali                              |  4 +--
+ smali/k0/a.smali                              | 32 +++++--------------
+ smali_classes2/B8/b.smali                     |  4 +--
+ smali_classes2/D3/c.smali                     |  4 +--
+ .../camera/module/SuperMoonModule.smali       |  4 +--
+ .../module/video/SlowMotionModule.smali       |  4 +--
+ ...ontalNonSATTypeZoomSliderDrawAdapter.smali |  8 ++---
+ .../StopPointScaleZoomSliderDrawAdapter.smali | 16 +++-------
+ smali_classes2/t5/d.smali                     | 20 +++---------
+ smali_classes2/w5/P.smali                     |  4 +--
+ smali_classes2/z3/y.smali                     |  8 ++---
+ smali_classes3/G6/c.smali                     |  4 +--
+ 16 files changed, 38 insertions(+), 114 deletions(-)
+
+diff --git a/smali/b0/n0.smali b/smali/b0/n0.smali
+index 7e7d3fa1..b1a743c0 100644
+--- a/smali/b0/n0.smali
++++ b/smali/b0/n0.smali
+@@ -172,9 +172,7 @@
+ 
+     :cond_4
+     :goto_0
+-    invoke-virtual {v1}, Ldevice_common;->a5()Z
+-
+-    move-result p2
++    const/16 p2, 0x0
+ 
+     if-eqz p2, :cond_6
+ 
+@@ -352,9 +350,7 @@
+ 
+     iget-object v3, v2, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v3}, Ldevice_common;->j5()Z
+-
+-    move-result v3
++    const/4 v3, 0x0
+ 
+     iget-object v2, v2, LG6/c;->e:Ldevice_common;
+ 
+@@ -407,9 +403,7 @@
+ 
+     invoke-virtual {v1, v7, p0}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+ 
+-    invoke-virtual {v2}, Ldevice_common;->a5()Z
+-
+-    move-result p0
++    const/16 p0, 0x0
+ 
+     if-eqz p0, :cond_5
+ 
+@@ -588,9 +582,7 @@
+ 
+     if-eqz p0, :cond_5
+ 
+-    invoke-virtual {v2}, Ldevice_common;->a5()Z
+-
+-    move-result p0
++    const/16 p0, 0x0
+ 
+     if-eqz p0, :cond_5
+ 
+diff --git a/smali/com/android/camera/data/data/j.smali b/smali/com/android/camera/data/data/j.smali
+index fc98a18d..7464f4f5 100644
+--- a/smali/com/android/camera/data/data/j.smali
++++ b/smali/com/android/camera/data/data/j.smali
+@@ -1316,9 +1316,7 @@
+     invoke-virtual {v9, v3}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+ 
+     :cond_6
+-    invoke-virtual {v13}, Ldevice_common;->a5()Z
+-
+-    move-result v3
++    const/4 v3, 0x0
+ 
+     if-eqz v3, :cond_7
+ 
+@@ -4088,9 +4086,7 @@
+ 
+     iget-object v1, v1, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v1}, Ldevice_common;->j5()Z
+-
+-    move-result v1
++    const/4 v1, 0x0
+ 
+     if-nez v1, :cond_1
+ 
+diff --git a/smali/com/android/camera/features/mode/pro/photo/ProModule.smali b/smali/com/android/camera/features/mode/pro/photo/ProModule.smali
+index 8ff3cf64..a36f989a 100644
+--- a/smali/com/android/camera/features/mode/pro/photo/ProModule.smali
++++ b/smali/com/android/camera/features/mode/pro/photo/ProModule.smali
+@@ -5302,9 +5302,7 @@
+ 
+     iget-object v2, v2, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v2}, Ldevice_common;->a5()Z
+-
+-    move-result v2
++    const/4 v2, 0x0
+ 
+     iget v0, v0, Lw5/a;->a:I
+ 
+diff --git a/smali/com/android/camera/fragment/dual/FragmentDualCameraAdjust.smali b/smali/com/android/camera/fragment/dual/FragmentDualCameraAdjust.smali
+index 3045db82..eae13d41 100644
+--- a/smali/com/android/camera/fragment/dual/FragmentDualCameraAdjust.smali
++++ b/smali/com/android/camera/fragment/dual/FragmentDualCameraAdjust.smali
+@@ -1722,9 +1722,7 @@
+ 
+     iget-object v13, v8, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v13}, Ldevice_common;->a5()Z
+-
+-    move-result v13
++    const/4 v13, 0x0
+ 
+     if-eqz v13, :cond_f
+ 
+@@ -13942,9 +13940,7 @@
+ 
+     iget-object v2, v1, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v2}, Ldevice_common;->a5()Z
+-
+-    move-result v2
++    const/4 v2, 0x0
+ 
+     if-eqz v2, :cond_3
+ 
+@@ -14300,9 +14296,7 @@
+     :cond_e
+     iget-object v2, v1, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v2}, Ldevice_common;->a5()Z
+-
+-    move-result v2
++    const/4 v2, 0x0
+ 
+     if-eqz v2, :cond_18
+ 
+diff --git a/smali/f0/N.smali b/smali/f0/N.smali
+index bf471e93..9562d5bb 100644
+--- a/smali/f0/N.smali
++++ b/smali/f0/N.smali
+@@ -176,9 +176,7 @@
+     :cond_2
+     iget-object v0, v0, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v0}, Ldevice_common;->a5()Z
+-
+-    move-result v6
++    const/4 v6, 0x0
+ 
+     if-eqz v6, :cond_6
+ 
+diff --git a/smali/k0/a.smali b/smali/k0/a.smali
+index 65b77d7e..03486b77 100644
+--- a/smali/k0/a.smali
++++ b/smali/k0/a.smali
+@@ -757,9 +757,7 @@
+ 
+     iget-object v5, v5, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v5}, Ldevice_common;->a5()Z
+-
+-    move-result v5
++    const/4 v5, 0x0
+ 
+     if-eqz v5, :cond_a
+ 
+@@ -1614,9 +1612,7 @@
+ 
+     iget-object v6, v6, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v6}, Ldevice_common;->j5()Z
+-
+-    move-result v6
++    const/4 v6, 0x0
+ 
+     if-eqz v6, :cond_2a
+ 
+@@ -2065,9 +2061,7 @@
+ 
+     iget-object v5, v5, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v5}, Ldevice_common;->a5()Z
+-
+-    move-result v5
++    const/4 v5, 0x0
+ 
+     if-eqz v5, :cond_3c
+ 
+@@ -2870,9 +2864,7 @@
+ 
+     iget-object v7, v7, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v7}, Ldevice_common;->j5()Z
+-
+-    move-result v7
++    const/4 v7, 0x0
+ 
+     if-eqz v7, :cond_59
+ 
+@@ -2920,9 +2912,7 @@
+ 
+     iget-object v7, v7, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v7}, Ldevice_common;->j5()Z
+-
+-    move-result v7
++    const/4 v7, 0x0
+ 
+     if-eqz v7, :cond_5b
+ 
+@@ -3910,9 +3900,7 @@
+ 
+     iget-object p0, p0, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {p0}, Ldevice_common;->a5()Z
+-
+-    move-result p0
++    const/16 p0, 0x0
+ 
+     if-eqz p0, :cond_4
+ 
+@@ -3960,9 +3948,7 @@
+ 
+     iget-object p0, p0, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {p0}, Ldevice_common;->j5()Z
+-
+-    move-result p0
++    const/16 p0, 0x0
+ 
+     if-eqz p0, :cond_6
+ 
+@@ -4032,9 +4018,7 @@
+ 
+     iget-object p0, p0, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {p0}, Ldevice_common;->a5()Z
+-
+-    move-result p0
++    const/16 p0, 0x0
+ 
+     if-eqz p0, :cond_9
+ 
+diff --git a/smali_classes2/B8/b.smali b/smali_classes2/B8/b.smali
+index c6a324c8..4ba46dc7 100644
+--- a/smali_classes2/B8/b.smali
++++ b/smali_classes2/B8/b.smali
+@@ -245,9 +245,7 @@
+     :cond_1
+     iget-object v1, v1, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v1}, Ldevice_common;->a5()Z
+-
+-    move-result v1
++    const/4 v1, 0x0
+ 
+     if-eqz v1, :cond_2
+ 
+diff --git a/smali_classes2/D3/c.smali b/smali_classes2/D3/c.smali
+index 88f61dba..3a4cc8e7 100644
+--- a/smali_classes2/D3/c.smali
++++ b/smali_classes2/D3/c.smali
+@@ -1625,9 +1625,7 @@
+     :cond_2
+     iget-object v10, v10, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v10}, Ldevice_common;->a5()Z
+-
+-    move-result v10
++    const/4 v10, 0x0
+ 
+     if-eqz v10, :cond_3
+ 
+diff --git a/smali_classes2/com/android/camera/module/SuperMoonModule.smali b/smali_classes2/com/android/camera/module/SuperMoonModule.smali
+index 52d36beb..f245b014 100644
+--- a/smali_classes2/com/android/camera/module/SuperMoonModule.smali
++++ b/smali_classes2/com/android/camera/module/SuperMoonModule.smali
+@@ -4321,9 +4321,7 @@
+ 
+     iget-object v3, v1, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v3}, Ldevice_common;->a5()Z
+-
+-    move-result v3
++    const/4 v3, 0x0
+ 
+     const-string v4, ", teleSize: "
+ 
+diff --git a/smali_classes2/com/android/camera/module/video/SlowMotionModule.smali b/smali_classes2/com/android/camera/module/video/SlowMotionModule.smali
+index 8cc9bb5e..19178129 100644
+--- a/smali_classes2/com/android/camera/module/video/SlowMotionModule.smali
++++ b/smali_classes2/com/android/camera/module/video/SlowMotionModule.smali
+@@ -2329,9 +2329,7 @@
+     :cond_2
+     iget-object v2, v2, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v2}, Ldevice_common;->a5()Z
+-
+-    move-result v2
++    const/4 v2, 0x0
+ 
+     if-eqz v2, :cond_3
+ 
+diff --git a/smali_classes2/com/android/camera2/compat/theme/custom/mm/adapter/HorizontalNonSATTypeZoomSliderDrawAdapter.smali b/smali_classes2/com/android/camera2/compat/theme/custom/mm/adapter/HorizontalNonSATTypeZoomSliderDrawAdapter.smali
+index 33344c56..bc5cc79a 100644
+--- a/smali_classes2/com/android/camera2/compat/theme/custom/mm/adapter/HorizontalNonSATTypeZoomSliderDrawAdapter.smali
++++ b/smali_classes2/com/android/camera2/compat/theme/custom/mm/adapter/HorizontalNonSATTypeZoomSliderDrawAdapter.smali
+@@ -1364,9 +1364,7 @@
+ 
+     iget-object v7, v7, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v7}, Ldevice_common;->a5()Z
+-
+-    move-result v7
++    const/4 v7, 0x0
+ 
+     if-eqz v7, :cond_11
+ 
+@@ -1831,9 +1829,7 @@
+ 
+     iget-object v2, v2, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v2}, Ldevice_common;->a5()Z
+-
+-    move-result v2
++    const/4 v2, 0x0
+ 
+     if-eqz v2, :cond_1d
+ 
+diff --git a/smali_classes2/com/android/camera2/compat/theme/custom/mm/adapter/StopPointScaleZoomSliderDrawAdapter.smali b/smali_classes2/com/android/camera2/compat/theme/custom/mm/adapter/StopPointScaleZoomSliderDrawAdapter.smali
+index 3f6c9407..e2cafb53 100644
+--- a/smali_classes2/com/android/camera2/compat/theme/custom/mm/adapter/StopPointScaleZoomSliderDrawAdapter.smali
++++ b/smali_classes2/com/android/camera2/compat/theme/custom/mm/adapter/StopPointScaleZoomSliderDrawAdapter.smali
+@@ -825,9 +825,7 @@
+ 
+     if-ltz v0, :cond_0
+ 
+-    invoke-virtual {p0}, Ldevice_common;->a5()Z
+-
+-    move-result v0
++    const/4 v0, 0x0
+ 
+     if-nez v0, :cond_0
+ 
+@@ -838,9 +836,7 @@
+     goto :goto_0
+ 
+     :cond_0
+-    invoke-virtual {p0}, Ldevice_common;->a5()Z
+-
+-    move-result p0
++    const/16 p0, 0x0
+ 
+     if-eqz p0, :cond_1
+ 
+@@ -1693,9 +1689,7 @@
+ 
+     iget-object v1, v1, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v1}, Ldevice_common;->a5()Z
+-
+-    move-result v1
++    const/4 v1, 0x0
+ 
+     if-eqz v1, :cond_0
+ 
+@@ -2003,9 +1997,7 @@
+ 
+     iget-object v3, v3, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v3}, Ldevice_common;->a5()Z
+-
+-    move-result v3
++    const/4 v3, 0x0
+ 
+     if-eqz v3, :cond_8
+ 
+diff --git a/smali_classes2/t5/d.smali b/smali_classes2/t5/d.smali
+index 0dd5c901..b0272d99 100644
+--- a/smali_classes2/t5/d.smali
++++ b/smali_classes2/t5/d.smali
+@@ -121,9 +121,7 @@
+ 
+     iget-object v0, v0, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v0}, Ldevice_common;->j5()Z
+-
+-    move-result v0
++    const/4 v0, 0x0
+ 
+     if-eqz v0, :cond_1
+ 
+@@ -417,9 +415,7 @@
+ 
+     iget-object v4, v3, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v4}, Ldevice_common;->a5()Z
+-
+-    move-result v4
++    const/4 v4, 0x0
+ 
+     if-eqz v1, :cond_2
+ 
+@@ -740,9 +736,7 @@
+ 
+     iget-object p0, p0, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {p0}, Ldevice_common;->a5()Z
+-
+-    move-result p0
++    const/16 p0, 0x0
+ 
+     if-nez p0, :cond_0
+ 
+@@ -1251,9 +1245,7 @@
+     :cond_0
+     iget-object v0, v0, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v0}, Ldevice_common;->j5()Z
+-
+-    move-result v0
++    const/4 v0, 0x0
+ 
+     if-eqz v0, :cond_1
+ 
+@@ -5569,9 +5561,7 @@
+     :goto_5
+     iget-object v3, v3, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v3}, Ldevice_common;->a5()Z
+-
+-    move-result v3
++    const/4 v3, 0x0
+ 
+     if-eqz v7, :cond_1a
+ 
+diff --git a/smali_classes2/w5/P.smali b/smali_classes2/w5/P.smali
+index cf67a2b4..29e2bb42 100644
+--- a/smali_classes2/w5/P.smali
++++ b/smali_classes2/w5/P.smali
+@@ -2173,9 +2173,7 @@
+ 
+     iget-object p0, p0, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {p0}, Ldevice_common;->a5()Z
+-
+-    move-result p0
++    const/16 p0, 0x0
+ 
+     const/4 v1, 0x3
+ 
+diff --git a/smali_classes2/z3/y.smali b/smali_classes2/z3/y.smali
+index 24f4ae9b..0a1992a2 100644
+--- a/smali_classes2/z3/y.smali
++++ b/smali_classes2/z3/y.smali
+@@ -30340,9 +30340,7 @@
+     :cond_3a
+     iget-object v5, v5, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v5}, Ldevice_common;->a5()Z
+-
+-    move-result v11
++    const/4 v11, 0x0
+ 
+     if-eqz v11, :cond_3b
+ 
+@@ -31907,9 +31905,7 @@
+ 
+     iget-object v0, p0, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v0}, Ldevice_common;->j5()Z
+-
+-    move-result v0
++    const/4 v0, 0x0
+ 
+     const/4 v2, 0x1
+ 
+diff --git a/smali_classes3/G6/c.smali b/smali_classes3/G6/c.smali
+index 3ca7762e..ac054355 100644
+--- a/smali_classes3/G6/c.smali
++++ b/smali_classes3/G6/c.smali
+@@ -1287,9 +1287,7 @@
+ 
+     iget-object p0, p0, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {p0}, Ldevice_common;->v5()Z
+-
+-    move-result p0
++    const/16 p0, 0x0
+ 
+     if-eqz p0, :cond_0
+ 
+-- 
+2.53.0
+

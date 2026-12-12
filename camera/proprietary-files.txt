@@ -1,0 +1,126 @@
+# From Alioth HyperOS 1.0.3.0 Mi package
+
+# Leica App Custom Mod
+# MiuiCamera 6.2: yildizahmet v1.5 APK (stock-ref/leica62-base/MiuiCamera-v1.5.apk),
+# not the Alioth package. patches-6.2 only applies to that base.
+# The second pin hash is the patched APK: update it whenever patches-6.2 changes.
+system/priv-app/MiuiCamera/MiuiCamera.apk;OVERRIDES=GrapheneCamera,Camera,Camera2,Aperture,GoogleCameraGo|6eaa1aeb902b30d41e60e2e1339e905610c1c8ec|93cef263d78b915a07fec811bc69eb4c2ecced76
+
+# Device Prebuilts
+system/etc/public.libraries-xiaomi.txt
+system/lib64/libcamera_algoup_jni.xiaomi.so
+system/lib64/libcamera_mianode_jni.xiaomi.so
+system/lib64/libmicampostproc_client.so
+system/lib64/vendor.xiaomi.hardware.campostproc@1.0.so
+
+# Device OpenCL Prebuilts
+system_ext/lib/libOpenCL_system.so:system/lib/libOpenCL_system.so
+system_ext/lib64/libOpenCL_system.so:system/lib64/libOpenCL_system.so
+
+# Device Camera Deps
+vendor/bin/f2player
+
+# Device Camera Dependencies & Overwrites
+system/lib64/libmqsas.so
+system_ext/lib64/libcameraimpl.so:system/lib64/libcameraimpl.so
+system_ext/lib64/libopencl-camera.so:system/lib64/libopencl-camera.so
+
+# MiSys
+system/lib64/libmisys_jni.xiaomi.so
+system/lib64/vendor.xiaomi.hardware.misys@1.0.so;MODULE_SUFFIX=_system
+system/lib64/vendor.xiaomi.hardware.misys@2.0.so;MODULE_SUFFIX=_system
+system/lib64/vendor.xiaomi.hardware.misys@3.0.so;MODULE_SUFFIX=_system
+system/lib64/vendor.xiaomi.hardware.misys@4.0.so;MODULE_SUFFIX=_system
+vendor/bin/hw/vendor.xiaomi.hardware.misys@1.0-service
+vendor/bin/hw/vendor.xiaomi.hardware.misys@2.0-service
+vendor/bin/hw/vendor.xiaomi.hardware.misys@3.0-service
+vendor/bin/hw/vendor.xiaomi.hardware.misys@4.0-service
+vendor/etc/init/vendor.xiaomi.hardware.misys@1.0-service.rc
+vendor/etc/init/vendor.xiaomi.hardware.misys@2.0-service.rc
+vendor/etc/init/vendor.xiaomi.hardware.misys@3.0-service.rc
+vendor/etc/init/vendor.xiaomi.hardware.misys@4.0-service.rc
+vendor/etc/vintf/manifest/vendor.xiaomi.hardware.misys@1.0.xml
+vendor/etc/vintf/manifest/vendor.xiaomi.hardware.misys@2.0.xml
+vendor/etc/vintf/manifest/vendor.xiaomi.hardware.misys@3.0.xml
+vendor/etc/vintf/manifest/vendor.xiaomi.hardware.misys@4.0.xml
+vendor/lib64/hw/vendor.xiaomi.hardware.misys@1.0-impl.so
+vendor/lib64/hw/vendor.xiaomi.hardware.misys@2.0-impl.so
+vendor/lib64/hw/vendor.xiaomi.hardware.misys@3.0-impl.so
+vendor/lib64/hw/vendor.xiaomi.hardware.misys@4.0-impl.so
+vendor/lib64/vendor.xiaomi.hardware.misys@1.0.so
+vendor/lib64/vendor.xiaomi.hardware.misys@2.0.so
+vendor/lib64/vendor.xiaomi.hardware.misys@3.0.so
+vendor/lib64/vendor.xiaomi.hardware.misys@4.0.so
+
+# MiSys Deps
+vendor/lib64/libcheckpid.so
+vendor/lib64/liblogwrap_vendor.so
+
+# Camera Dependencies
+vendor/camera/fonts/FZMiaoWuJW.ttf
+vendor/camera/fonts/MFYueYuan-Regular.ttf
+vendor/camera/fonts/MI+LanTing_GB+Outside+YS_V2.3_20160322.ttf
+vendor/camera/fonts/MIUI_Time.ttf
+vendor/etc/camera/102_SummerDay.png
+vendor/etc/camera/103_Fantasy.png
+vendor/etc/camera/104_Meet.png
+vendor/etc/camera/105_WindSing.png
+vendor/etc/camera/106_Lost.png
+vendor/etc/camera/107_Central.png
+vendor/etc/camera/108_NorthernEurope.png
+vendor/etc/camera/109_Rome.png
+vendor/etc/camera/110_BlackGold.png
+vendor/etc/camera/111_GreenOrange.png
+vendor/etc/camera/112_CyberPunk.png
+vendor/etc/camera/113_BlackIce.png
+vendor/etc/camera/121_Bleach.png
+vendor/etc/camera/122_Thriller.png
+vendor/etc/camera/123_TealOrange.png
+vendor/etc/camera/124_JapaneseStyle.png
+vendor/etc/camera/125_Latin.png
+vendor/etc/camera/126_Fantasy2.png
+vendor/etc/camera/127_Creamy.png
+vendor/etc/camera/128_Sepia.png
+vendor/etc/camera/sceneDetection.xml
+
+# Camera Extensions
+system_ext/framework/camerax-vendor-extensions.jar:system/framework/camerax-vendor-extensions.jar;BOOT_JAR
+
+# Leica Dynamic Feature Libraries (Qigsaw, 37 libs)
+system/lib64/libCNamaSDK.so
+system/lib64/libFUAuthHelper.so
+system/lib64/libFUP2AHelper.so
+system/lib64/libQnnHtpAltPrepSkel.so
+system/lib64/libQnnHtpAltPrepStub.so
+system/lib64/libaivs_jni.so
+system/lib64/libarcsoft_wideselfie.so
+system/lib64/libcamera_ambilight_ambt_mtk.so
+system/lib64/libcamera_ambilight_ambt_qcom.so
+system/lib64/libcamera_ambilight_utils_mtk.so
+system/lib64/libcamera_ambilight_utils_qcom.so
+system/lib64/libcamera_arcsoft_beautyshot.so
+system/lib64/libcamera_beauty_mpbase.so
+system/lib64/libcamera_mialgo_ambilight.so
+system/lib64/libcamera_wideselfie_mpbase.so
+system/lib64/libc++_shared.so
+system/lib64/libffmpeg.so
+system/lib64/libfuai.so
+system/lib64/libjni_arcsoft_beautyshot.so
+system/lib64/libjni_wideselfie.so
+system/lib64/libmace.so
+system/lib64/libmagicvideosky.so
+system/lib64/libmimoji_avatarengine.so
+system/lib64/libmimoji_bokeh_845_video.so
+system/lib64/libmimoji_jni.so
+system/lib64/libmimoji_soundsupport.so
+system/lib64/libmimoji_tracking.so
+system/lib64/libmimoji_video2gif.so
+system/lib64/libmorpho_memory_allocator.so
+system/lib64/libmorpho_panorama_gp3.so
+system/lib64/libmorpho_sensor_fusion.so
+system/lib64/libpta_server.so
+system/lib64/librecord_video.so
+system/lib64/libvad2.so
+system/lib64/libvidsegment.so
+system/lib64/libvvmediaeditor.so
+system/lib64/libxmd.so

@@ -1,0 +1,2697 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: acerhizmq <acerhizm@protonmail.com>
+Date: Sat, 5 Dec 2026 14:44:54 +0300
+Subject: [PATCH] Add veux and peux device classes
+
+6.2 picks its device class in G6/e.i(): Class.forName(Build.DEVICE)
+through R7/d.a(), which remaps only names in the R7/b hash table
+(zeus, veux and peux are not in it). An unknown device falls back to
+device_common and G6/c.x() reports it as unknown, so veux and peux need
+their own top-level classes, as zeus has.
+
+Lveux; is a copy of redmi_phone2 (the mid-range Qualcomm Redmi template;
+a copy, not a subclass, because code tests instance-of redmi_phone2) with
+its method set widened to every getter Lzeus; overrides, the fixed and
+absent getters, and the getters whose device_common default differs from
+the veux value or cannot be proved equal to it. Every value comes from
+section 2 of LEICA62.md: 108 MP main sensor, ultra-wide and macro, no
+tele, no 8K, 120 fps slow motion.
+
+o4() is SDK_INT > 34 in device_common, true on this ROM; true makes the
+recorder ask the encoder for length-prefixed NAL output (Ca/h.smali:
+742-768), which veux's QTI codec2 honours and the AOSP muxer does not
+expect. The class returns the approved false (R0437).
+
+Lpeux; extends Lveux;, since peux.xml and peux.json equal veux's.
+
+The Film gallery is removed (user decision 2026-12-05), so V3, N4 and
+Z4 (R0270, R0207, R0303: long exposure, slow shutter, time freeze) are
+absent rows and return false.
+---
+ smali_classes3/peux.smali |   14 +
+ smali_classes3/veux.smali | 2632 +++++++++++++++++++++++++++++++++++++
+ 2 files changed, 2646 insertions(+)
+ create mode 100644 smali_classes3/peux.smali
+ create mode 100644 smali_classes3/veux.smali
+
+diff --git a/smali_classes3/peux.smali b/smali_classes3/peux.smali
+new file mode 100644
+index 00000000..acb9b2c3
+--- /dev/null
++++ b/smali_classes3/peux.smali
+@@ -0,0 +1,14 @@
++.class public Lpeux;
++.super Lveux;
++.source "SourceFile"
++
++# peux.xml and peux.json equal veux.xml and veux.json: same values as Lveux;.
++
++# direct methods
++.method public constructor <init>()V
++    .locals 0
++
++    invoke-direct {p0}, Lveux;-><init>()V
++
++    return-void
++.end method
+diff --git a/smali_classes3/veux.smali b/smali_classes3/veux.smali
+new file mode 100644
+index 00000000..d62b9c80
+--- /dev/null
++++ b/smali_classes3/veux.smali
+@@ -0,0 +1,2632 @@
++.class public Lveux;
++.super Ldevice_common;
++.source "SourceFile"
++
++# Leica Camera 6.2 device class for veux/peux. Clone base: redmi_phone2.
++# Each value comes from the LEICA62.md section 2 row named above its method.
++
++# direct methods
++.method public constructor <init>()V
++    .locals 0
++
++    invoke-direct {p0}, Ldevice_common;-><init>()V
++
++    return-void
++.end method
++
++
++# virtual methods
++# R0095 veux="4.0"
++.method public A()Ljava/lang/String;
++    .locals 1
++
++    const-string v0, "4.0"
++
++    return-object v0
++.end method
++
++
++# R0097 veux=6016
++.method public A1()I
++    .locals 1
++
++    const/16 v0, 0x1780
++
++    return v0
++.end method
++
++
++# R0099 veux=false
++.method public A3()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0102 veux=false
++.method public A6()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0106 veux=15.0
++.method public B1()F
++    .locals 1
++
++    const v0, 0x41700000    # 15.0
++
++    return v0
++.end method
++
++
++# R0108 veux=false
++.method public B3()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0109 veux=true
++.method public B4()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0110 veux=false
++.method public B5()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0111 veux=false
++.method public B6()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0113 veux=20
++.method public C()I
++    .locals 1
++
++    const/16 v0, 0x14
++
++    return v0
++.end method
++
++
++# R0114 veux=SLOW_120_FPS (enum field c)
++.method public C0()S
++    .locals 1
++
++    sget-object v0, L꿁꿍꿏꾌꿏꿋꾌꿁꿍꿌꿄꿋꿅꿆꿃꿖꿃꾌꿱꿎꿍꿕꿯꿍꿖꿋꿍꿌꿧꿌꿗꿏;->c:L꿁꿍꿏꾌꿏꿋꾌꿁꿍꿌꿄꿋꿅꿆꿃꿖꿃꾌꿱꿎꿍꿕꿯꿍꿖꿋꿍꿌꿧꿌꿗꿏;
++
++    iget-short v0, v0, L꿁꿍꿏꾌꿏꿋꾌꿁꿍꿌꿄꿋꿅꿆꿃꿖꿃꾌꿱꿎꿍꿕꿯꿍꿖꿋꿍꿌꿧꿌꿗꿏;->a:S
++
++    return v0
++.end method
++
++
++# R0119 veux=true
++.method public C5()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0120 veux=1
++.method public C6()I
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0122 veux=0
++.method public D()I
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0123 veux=""
++.method public D0()Ljava/lang/String;
++    .locals 1
++
++    const-string v0, ""
++
++    return-object v0
++.end method
++
++
++# R0124 veux=false
++.method public D1()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0126 veux=false
++.method public D3()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0128 veux=false
++.method public D5()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0130 veux="default"
++.method public E()Ljava/lang/String;
++    .locals 1
++
++    const-string v0, "default"
++
++    return-object v0
++.end method
++
++
++# R0131 veux="3:12000x9000"
++.method public E0()Ljava/lang/String;
++    .locals 1
++
++    const-string v0, "3:12000x9000"
++
++    return-object v0
++.end method
++
++
++# R0132 veux=false
++.method public E1()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0134 veux=true
++.method public E3()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0136 veux=false
++.method public E5()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0137 veux=true
++.method public E6()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0139 veux={0}
++.method public F0()[I
++    .locals 1
++
++    const/4 v0, 0x0
++
++    filled-new-array {v0}, [I
++
++    move-result-object v0
++
++    return-object v0
++.end method
++
++
++# R0140 veux=true
++.method public F1()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0141 veux=false
++.method public F2()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0143 veux=false
++.method public F4()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0144 veux=false
++.method public F5()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0145 veux=false
++.method public F6()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0147 veux=""
++.method public G0()Ljava/lang/String;
++    .locals 1
++
++    const-string v0, ""
++
++    return-object v0
++.end method
++
++
++# R0149 veux=true
++.method public G2()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0150 veux=true
++.method public G3()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0153 veux=false
++.method public G6()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0155 veux=""
++.method public H0()Ljava/lang/String;
++    .locals 1
++
++    const-string v0, ""
++
++    return-object v0
++.end method
++
++
++# R0156 veux=true
++.method public H1()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0159 veux=false
++.method public H4()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0160 veux=false
++.method public H5()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0161 veux=true
++.method public H6()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0164 veux=true
++.method public I1()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0165 veux=false
++.method public I2()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0167 veux=true
++.method public I4()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0168 veux=false
++.method public I5()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0169 veux=false
++.method public I6()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0170 veux=device_common default array
++.method public J()[I
++    .locals 2
++
++    invoke-super {p0}, Ldevice_common;->J()[I
++
++    move-result-object v0
++
++    return-object v0
++.end method
++
++
++# R0171 veux=5
++.method public J0()I
++    .locals 1
++
++    const/4 v0, 0x5
++
++    return v0
++.end method
++
++
++# R0173 veux=false
++.method public J2()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0174 veux=false
++.method public J3()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0176 veux=false
++.method public J5()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0180 veux=true
++.method public K1()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0181 veux=false
++.method public K2()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0182 veux=true
++.method public K3()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0183 veux=true
++.method public K4()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0186 veux=6
++.method public L()I
++    .locals 1
++
++    const/4 v0, 0x6
++
++    return v0
++.end method
++
++
++# R0189 veux=false
++.method public L2()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0193 veux=true
++.method public L6()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0194 veux=1
++.method public M()I
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0196 veux=false
++.method public M1()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0197 veux=false
++.method public M2()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0199 veux=false
++.method public M4()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0202 veux=0
++.method public N()I
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0206 veux=true
++.method public N3()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0207 veux=false
++.method public N4()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0209 veux=false
++.method public N6()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0210 veux=0
++.method public O()I
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0215 veux=false
++.method public O4()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0216 veux=true
++.method public O5()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0218 veux=2
++.method public P()I
++    .locals 1
++
++    const/4 v0, 0x2
++
++    return v0
++.end method
++
++
++# R0219 veux=0
++.method public P0()I
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0221 veux=false
++.method public P2()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0222 veux=true
++.method public P3()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0225 veux="ultra_wide:wide"
++.method public P6()Ljava/lang/String;
++    .locals 1
++
++    const-string v0, "ultra_wide:wide"
++
++    return-object v0
++.end method
++
++
++# R0226 veux=null
++.method public Q()Ljava/lang/String;
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return-object v0
++.end method
++
++
++# R0229 veux=false
++.method public Q2()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0231 veux=true
++.method public Q4()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0235 veux=0
++.method public R0()I
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0237 veux=false
++.method public R2()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0238 veux=true
++.method public R3()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0240 veux=4
++.method public R5()I
++    .locals 1
++
++    const/4 v0, 0x4
++
++    return v0
++.end method
++
++
++# R0242 veux="500"
++.method public S()Ljava/lang/String;
++    .locals 1
++
++    const-string v0, "500"
++
++    return-object v0
++.end method
++
++
++# R0245 veux=false
++.method public S2()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0248 veux=false
++.method public S5()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0249 veux=0
++.method public S6()I
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0250 veux=-1
++.method public T()I
++    .locals 1
++
++    const/4 v0, -0x1
++
++    return v0
++.end method
++
++
++# R0251 veux=null
++.method public T0()Landroid/util/Range;
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return-object v0
++.end method
++
++
++# R0252 veux=false
++.method public T1()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0255 veux=false
++.method public T4()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0256 veux=0
++.method public T5()I
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0257 veux=false
++.method public T6()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0258 veux=120
++.method public U()I
++    .locals 1
++
++    const/16 v0, 0x78
++
++    return v0
++.end method
++
++
++# R0259 veux=device_common default sparse array
++.method public U0()Landroid/util/SparseArray;
++    .locals 2
++
++    invoke-super {p0}, Ldevice_common;->U0()Landroid/util/SparseArray;
++
++    move-result-object v0
++
++    return-object v0
++.end method
++
++
++# R0260 veux=true
++.method public U1()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0261 veux=false
++.method public U2()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0263 veux=false
++.method public U4()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0264 veux=0
++.method public U5()I
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0266 veux=30
++.method public V()I
++    .locals 1
++
++    const/16 v0, 0x1e
++
++    return v0
++.end method
++
++
++# R0267 veux=device_common default sparse array
++.method public V0()Landroid/util/SparseArray;
++    .locals 2
++
++    invoke-super {p0}, Ldevice_common;->V0()Landroid/util/SparseArray;
++
++    move-result-object v0
++
++    return-object v0
++.end method
++
++
++# R0268 veux=false
++.method public V1()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0270 veux=false
++.method public V3()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0271 veux=false
++.method public V4()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0276 veux=false
++.method public W1()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0279 veux=false
++.method public W4()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0280 veux=180
++.method public W5()I
++    .locals 1
++
++    const/16 v0, 0xb4
++
++    return v0
++.end method
++
++
++# R0283 veux=3
++.method public X0()I
++    .locals 1
++
++    const/4 v0, 0x3
++
++    return v0
++.end method
++
++
++# R0287 veux=false
++.method public X4()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0288 veux=false
++.method public X5()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0289 veux=false
++.method public X6()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0290 veux=SLOW_UNSUPPORT (enum field b)
++.method public Y()S
++    .locals 1
++
++    sget-object v0, L꿁꿍꿏꾌꿏꿋꾌꿁꿍꿌꿄꿋꿅꿆꿃꿖꿃꾌꿱꿎꿍꿕꿯꿍꿖꿋꿍꿌꿧꿌꿗꿏;->b:L꿁꿍꿏꾌꿏꿋꾌꿁꿍꿌꿄꿋꿅꿆꿃꿖꿃꾌꿱꿎꿍꿕꿯꿍꿖꿋꿍꿌꿧꿌꿗꿏;
++
++    iget-short v0, v0, L꿁꿍꿏꾌꿏꿋꾌꿁꿍꿌꿄꿋꿅꿆꿃꿖꿃꾌꿱꿎꿍꿕꿯꿍꿖꿋꿍꿌꿧꿌꿗꿏;->a:S
++
++    return v0
++.end method
++
++
++# R0291 veux=device_common default float list
++.method public Y0()[Ljava/lang/Float;
++    .locals 2
++
++    invoke-super {p0}, Ldevice_common;->Y0()[Ljava/lang/Float;
++
++    move-result-object v0
++
++    return-object v0
++.end method
++
++
++# R0292 veux=false
++.method public Y1()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0293 veux=false
++.method public Y2()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0294 veux=false
++.method public Y3()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0296 veux=true
++.method public Y5()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0297 veux=false
++.method public Y6()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0298 veux=device_common default (j0())
++.method public Z()I
++    .locals 2
++
++    invoke-super {p0}, Ldevice_common;->Z()I
++
++    move-result v0
++
++    return v0
++.end method
++
++
++# R0299 veux=device_common default
++.method public Z0(Z)[I
++    .locals 2
++
++    invoke-super {p0, p1}, Ldevice_common;->Z0(Z)[I
++
++    move-result-object v0
++
++    return-object v0
++.end method
++
++
++# R0302 veux=false
++.method public Z3()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0303 veux=false
++.method public Z4()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0304 veux=1
++.method public Z5()I
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0305 veux=12
++.method public Z6()I
++    .locals 1
++
++    const/16 v0, 0xc
++
++    return v0
++.end method
++
++
++# R0306 veux=true
++.method public a()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0307 veux=2
++.method public a0()I
++    .locals 1
++
++    const/4 v0, 0x2
++
++    return v0
++.end method
++
++
++# R0310 veux=false
++.method public a3()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0312 veux=false
++.method public a5()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0313 veux=12
++.method public a6()I
++    .locals 1
++
++    const/16 v0, 0xc
++
++    return v0
++.end method
++
++
++# R0315 veux=false
++.method public b()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0316 veux="auto"
++.method public b0()Ljava/lang/String;
++    .locals 1
++
++    const-string v0, "auto"
++
++    return-object v0
++.end method
++
++
++# R0318 veux=false
++.method public b2()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0321 veux=true
++.method public b5()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0322 veux=1
++.method public b6()I
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0323 veux=true
++.method public b7()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0324 veux=empty SparseArray (device_common default)
++.method public c()Landroid/util/SparseArray;
++    .locals 2
++
++    invoke-super {p0}, Ldevice_common;->c()Landroid/util/SparseArray;
++
++    move-result-object v0
++
++    return-object v0
++.end method
++
++
++# R0325 veux=""
++.method public c0()Ljava/lang/String;
++    .locals 1
++
++    const-string v0, ""
++
++    return-object v0
++.end method
++
++
++# R0326 veux="MACRO:WIDE:ULTRA_WIDE"
++.method public c1()Ljava/lang/String;
++    .locals 1
++
++    const-string v0, "MACRO:WIDE:ULTRA_WIDE"
++
++    return-object v0
++.end method
++
++
++# R0327 veux=true
++.method public c2()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0328 veux=true
++.method public c3()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0329 veux=true
++.method public c4()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0330 veux=true
++.method public c5()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0331 veux=true
++.method public c6()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0333 veux="1"
++.method public d()Ljava/lang/String;
++    .locals 1
++
++    const-string v0, "1"
++
++    return-object v0
++.end method
++
++
++# R0335 veux="167:250000:30000000000;180:250000:125000000;164:250000:125000000;169:250000:30000000000"
++.method public d1()Ljava/lang/String;
++    .locals 1
++
++    const-string v0, "167:250000:30000000000;180:250000:125000000;164:250000:125000000;169:250000:30000000000"
++
++    return-object v0
++.end method
++
++
++# R0337 veux=false
++.method public d3()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0339 veux=true
++.method public d5()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0340 veux=true
++.method public d6()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0341 veux=false
++.method public d7()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0347 veux=true
++.method public e4()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0348 veux=true
++.method public e5()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0349 veux=true
++.method public e6()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0350 veux=true
++.method public e7()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0353 veux=6
++.method public f1()I
++    .locals 1
++
++    const/4 v0, 0x6
++
++    return v0
++.end method
++
++
++# R0356 veux=false
++.method public f4()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0357 veux=false
++.method public f5()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0358 veux=true
++.method public f6()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0359 veux=true
++.method public f7()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0360 veux=true
++.method public g()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0362 veux=2
++.method public g1()I
++    .locals 1
++
++    const/4 v0, 0x2
++
++    return v0
++.end method
++
++
++# R0363 veux=true
++.method public g2()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0364 veux=true
++.method public g3()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0365 veux=false
++.method public g4()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0366 veux=true
++.method public g5()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0367 veux=false
++.method public g6()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0374 veux=false
++.method public h4()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0376 veux=true
++.method public h6()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0377 veux=false
++.method public h7()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0380 veux=null (device_common default)
++.method public i1()Landroid/util/SparseArray;
++    .locals 2
++
++    invoke-super {p0}, Ldevice_common;->i1()Landroid/util/SparseArray;
++
++    move-result-object v0
++
++    return-object v0
++.end method
++
++
++# R0382 veux=false
++.method public i3()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0383 veux=true
++.method public i4()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0384 veux=true
++.method public i5()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0385 veux="macro:capture_intent:ultra_wide:pro"
++.method public i6()Ljava/lang/String;
++    .locals 1
++
++    const-string v0, "macro:capture_intent:ultra_wide:pro"
++
++    return-object v0
++.end method
++
++
++# R0386 veux=false
++.method public i7()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0387 veux=false
++.method public j()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0388 veux=10
++.method public j0()I
++    .locals 1
++
++    const/16 v0, 0xa
++
++    return v0
++.end method
++
++
++# R0389 veux=null (device_common default)
++.method public j1()Landroid/util/SparseArray;
++    .locals 2
++
++    invoke-super {p0}, Ldevice_common;->j1()Landroid/util/SparseArray;
++
++    move-result-object v0
++
++    return-object v0
++.end method
++
++
++# R0391 veux=true
++.method public j3()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0393 veux=false
++.method public j5()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0394 veux=11
++.method public j6()I
++    .locals 1
++
++    const/16 v0, 0xb
++
++    return v0
++.end method
++
++
++# R0395 veux=false
++.method public j7()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0396 veux=""
++.method public k()Ljava/lang/String;
++    .locals 1
++
++    const-string v0, ""
++
++    return-object v0
++.end method
++
++
++# R0397 veux=[1920,1080]
++.method public k0()[I
++    .locals 2
++
++    const/16 v0, 0x780
++
++    const/16 v1, 0x438
++
++    filled-new-array {v0, v1}, [I
++
++    move-result-object v0
++
++    return-object v0
++.end method
++
++
++# R0402 veux=false
++.method public k5()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0403 veux=true
++.method public k6()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0404 veux=true
++.method public k7()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0406 veux=12.0
++.method public l0()F
++    .locals 1
++
++    const v0, 0x41400000    # 12.0
++
++    return v0
++.end method
++
++
++# R0407 veux=-1
++.method public l1()I
++    .locals 1
++
++    const/4 v0, -0x1
++
++    return v0
++.end method
++
++
++# R0412 veux=false
++.method public l6()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0414 veux="true:4184x3138:1080x1440"
++.method public m()Ljava/lang/String;
++    .locals 1
++
++    const-string v0, "true:4184x3138:1080x1440"
++
++    return-object v0
++.end method
++
++
++# R0416 veux=null (device_common default)
++.method public m1()Ljava/util/Map;
++    .locals 2
++
++    invoke-super {p0}, Ldevice_common;->m1()Ljava/util/Map;
++
++    move-result-object v0
++
++    return-object v0
++.end method
++
++
++# R0420 veux=true
++.method public m5()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0421 veux=true
++.method public m6()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0422 veux=true
++.method public m7()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0425 veux=null (device_common default)
++.method public n1()Landroid/util/SparseArray;
++    .locals 2
++
++    invoke-super {p0}, Ldevice_common;->n1()Landroid/util/SparseArray;
++
++    move-result-object v0
++
++    return-object v0
++.end method
++
++
++# R0426 veux=true
++.method public n2()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0427 veux=true
++.method public n3()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0429 veux=false
++.method public n5()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0430 veux=1
++.method public n6()I
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0433 veux=0
++.method public o0()I
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0435 veux=true
++.method public o2()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0436 veux=false
++.method public o3()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0437 veux=false
++.method public o4()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0440 veux=false
++.method public o7()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0441 veux=2202010
++.method public p()J
++    .locals 2
++
++    const-wide v0, 0x21999aL
++
++    return-wide v0
++.end method
++
++
++# R0443 veux=2
++.method public p1()I
++    .locals 1
++
++    const/4 v0, 0x2
++
++    return v0
++.end method
++
++
++# R0446 veux=true
++.method public p4()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0449 veux=true
++.method public p7()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0450 veux=0
++.method public q()J
++    .locals 2
++
++    const-wide v0, 0x0L
++
++    return-wide v0
++.end method
++
++
++# R0451 veux=null (device_common default)
++.method public q0()Landroid/util/SparseArray;
++    .locals 2
++
++    invoke-super {p0}, Ldevice_common;->q0()Landroid/util/SparseArray;
++
++    move-result-object v0
++
++    return-object v0
++.end method
++
++
++# R0453 veux=true
++.method public q2()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0454 veux=false
++.method public q3()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0455 veux=true
++.method public q4()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0457 veux=true
++.method public q6()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0459 veux="/vendor/etc/camera"
++.method public r()Ljava/lang/String;
++    .locals 1
++
++    const-string v0, "/vendor/etc/camera"
++
++    return-object v0
++.end method
++
++
++# R0465 veux=true
++.method public r5()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0466 veux=true
++.method public r6()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0467 veux=true
++.method public r7()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0468 veux=2000
++.method public s()I
++    .locals 1
++
++    const/16 v0, 0x7d0
++
++    return v0
++.end method
++
++
++# R0469 veux=expr (zeus mode-id list 186,162,163)
++.method public s0()[I
++    .locals 3
++
++    const/16 v0, 0xa3
++
++    const/16 v1, 0xba
++
++    const/16 v2, 0xa2
++
++    filled-new-array {v0, v1, v2}, [I
++
++    move-result-object v0
++
++    return-object v0
++.end method
++
++
++# R0476 veux=true
++.method public s7()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0477 veux=360
++.method public t()I
++    .locals 1
++
++    const/16 v0, 0x168
++
++    return v0
++.end method
++
++
++# R0479 veux=0
++.method public t1()I
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0480 veux=false
++.method public t2()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0482 veux=true
++.method public t4()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0483 veux=false
++.method public t5()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0485 veux=true
++.method public t7()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0486 veux=300
++.method public u()I
++    .locals 1
++
++    const/16 v0, 0x12c
++
++    return v0
++.end method
++
++
++# R0487 veux=expr (zeus mode-id list 164,169,167,180)
++.method public u0()[I
++    .locals 4
++
++    const/16 v0, 0xa7
++
++    const/16 v1, 0xb4
++
++    const/16 v2, 0xa4
++
++    const/16 v3, 0xa9
++
++    filled-new-array {v0, v1, v2, v3}, [I
++
++    move-result-object v0
++
++    return-object v0
++.end method
++
++
++# R0488 veux=0
++.method public u1()I
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0489 veux=true
++.method public u2()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0491 veux=false
++.method public u4()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0495 veux=350
++.method public v()I
++    .locals 1
++
++    const/16 v0, 0x15e
++
++    return v0
++.end method
++
++
++# R0496 veux=-1
++.method public v0()J
++    .locals 2
++
++    const-wide v0, -0x1L
++
++    return-wide v0
++.end method
++
++
++# R0500 veux=false
++.method public v4()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0501 veux=false
++.method public v5()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0503 veux=false
++.method public v7()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0505 veux=280
++.method public w0()I
++    .locals 1
++
++    const/16 v0, 0x118
++
++    return v0
++.end method
++
++
++# R0510 veux=true
++.method public w5()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0511 veux=true
++.method public w6()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0512 veux=""
++.method public w7()Ljava/lang/String;
++    .locals 1
++
++    const-string v0, ""
++
++    return-object v0
++.end method
++
++
++# R0514 veux=8500000
++.method public x0()I
++    .locals 1
++
++    const v0, 0x81b320
++
++    return v0
++.end method
++
++
++# R0515 veux=""
++.method public x1()Ljava/lang/String;
++    .locals 1
++
++    const-string v0, ""
++
++    return-object v0
++.end method
++
++
++# R0517 veux=false
++.method public x3()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0518 veux=false
++.method public x4()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0519 veux=true
++.method public x5()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0521 veux=true
++.method public x7()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0522 veux=0
++.method public y()I
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0523 veux=-1
++.method public y0()I
++    .locals 1
++
++    const/4 v0, -0x1
++
++    return v0
++.end method
++
++
++# R0524 veux=2
++.method public y1()I
++    .locals 1
++
++    const/4 v0, 0x2
++
++    return v0
++.end method
++
++
++# R0525 veux=false
++.method public y2()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0526 veux=true
++.method public y3()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0527 veux=true
++.method public y4()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0528 veux=true
++.method public y5()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
++# R0529 veux=false
++.method public y6()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0530 veux=false
++.method public y7()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0531 veux=0
++.method public z()I
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0535 veux=false
++.method public z3()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0537 veux=false
++.method public z5()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
++# R0540 veux=true
++.method public z8()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
+-- 
+2.53.0
+

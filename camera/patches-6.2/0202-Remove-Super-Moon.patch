@@ -1,0 +1,265 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: acerhizmq <acerhizm@protonmail.com>
+Date: Sat, 5 Dec 2026 15:22:56 +0300
+Subject: [PATCH 202/210] [R0271] Remove Super Moon
+
+Super Moon needs the telephoto lens veux lacks. MoonModuleEntry (mode
+0xbc) is deleted and dropped from the mode list (Z0/a), and the V4 gate
+read in G/c is replaced by false. A saved or requested 0xbc maps to photo
+through StartControl.mapRemovedMode (0200). libsupermoon.so is dropped from
+the vendor list separately (rising, proprietary-files.txt).
+---
+ smali/G/c.smali                               |   4 +-
+ smali/Z0/a.smali                              |  56 ++++----
+ .../features/mode/moon/MoonModuleEntry.smali  | 121 ------------------
+ 3 files changed, 28 insertions(+), 153 deletions(-)
+ delete mode 100644 smali/com/android/camera/features/mode/moon/MoonModuleEntry.smali
+
+diff --git a/smali/G/c.smali b/smali/G/c.smali
+index 297d0840..f9447abd 100644
+--- a/smali/G/c.smali
++++ b/smali/G/c.smali
+@@ -65,9 +65,7 @@
+ 
+     iget-object v2, v2, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v2}, Ldevice_common;->V4()Z
+-
+-    move-result v2
++    const/4 v2, 0x0
+ 
+     if-nez v2, :cond_0
+ 
+diff --git a/smali/Z0/a.smali b/smali/Z0/a.smali
+index e6a73e13..586ccb2f 100644
+--- a/smali/Z0/a.smali
++++ b/smali/Z0/a.smali
+@@ -31,11 +31,7 @@
+ 
+ # direct methods
+ .method static constructor <clinit>()V
+-    .locals 47
+-
+-    const-class v43, Lcom/android/camera/features/mode/more/film/MoreFilmModuleEntry;
+-
+-    const-class v44, Lcom/android/camera/features/mode/more/clone/MoreCloneModuleEntry;
++    .locals 46
+ 
+     const-class v0, Lcom/android/camera/features/mode/capture/CaptureModuleEntry;
+ 
+@@ -83,51 +79,53 @@
+ 
+     const-class v22, Lcom/android/camera/features/mode/starfield/LongExposureModuleEntry;
+ 
+-    const-class v23, Lcom/android/camera/features/mode/moon/MoonModuleEntry;
++    const-class v23, Lcom/xiaomi/microfilm/dualcam/mode/DualCamModuleEntry;
++
++    const-class v24, Lcom/xiaomi/microfilm/vlog/mode/VlogModuleEntry;
+ 
+-    const-class v24, Lcom/xiaomi/microfilm/dualcam/mode/DualCamModuleEntry;
++    const-class v25, Lcom/xiaomi/microfilm/vlogpro/mode/VlogProModuleEntry;
+ 
+-    const-class v25, Lcom/xiaomi/microfilm/vlog/mode/VlogModuleEntry;
++    const-class v26, Lcom/xiaomi/microfilm/mode/MicroFilmModuleEntry;
+ 
+-    const-class v26, Lcom/xiaomi/microfilm/vlogpro/mode/VlogProModuleEntry;
++    const-class v27, Lcom/android/camera/features/mode/clone/CloneModuleEntry;
+ 
+-    const-class v27, Lcom/xiaomi/microfilm/mode/MicroFilmModuleEntry;
++    const-class v28, Lcom/android/camera/features/mode/cosmeticmirror/CosmeticMirrorModuleEntry;
+ 
+-    const-class v28, Lcom/android/camera/features/mode/clone/CloneModuleEntry;
++    const-class v29, Lcom/android/camera/features/mode/cinemaster/CinemasterModuleEntry;
+ 
+-    const-class v29, Lcom/android/camera/features/mode/cosmeticmirror/CosmeticMirrorModuleEntry;
++    const-class v30, Lcom/android/camera/features/mode/street/StreetModuleEntry;
+ 
+-    const-class v30, Lcom/android/camera/features/mode/cinemaster/CinemasterModuleEntry;
++    const-class v31, Lcom/android/camera/features/mode/equipstreet/EquipStreetModuleEntry;
+ 
+-    const-class v31, Lcom/android/camera/features/mode/street/StreetModuleEntry;
++    const-class v32, Lcom/android/camera/features/mode/cinematic/CinematicModuleEntry;
+ 
+-    const-class v32, Lcom/android/camera/features/mode/equipstreet/EquipStreetModuleEntry;
++    const-class v33, Lcom/android/camera/features/mode/polaroid/PolaroidModuleEntry;
+ 
+-    const-class v33, Lcom/android/camera/features/mode/cinematic/CinematicModuleEntry;
++    const-class v34, Lcom/android/camera/features/mode/shothelper/FriendModuleEntry;
+ 
+-    const-class v34, Lcom/android/camera/features/mode/polaroid/PolaroidModuleEntry;
++    const-class v35, Lcom/android/camera/features/mode/film/delay/LongExpModuleEntry;
+ 
+-    const-class v35, Lcom/android/camera/features/mode/shothelper/FriendModuleEntry;
++    const-class v36, Lcom/android/camera/features/mode/film/dollyzoom/DollyZoomModuleEntry;
+ 
+-    const-class v36, Lcom/android/camera/features/mode/film/delay/LongExpModuleEntry;
++    const-class v37, Lcom/android/camera/features/mode/film/dream/DreamModuleEntry;
+ 
+-    const-class v37, Lcom/android/camera/features/mode/film/dollyzoom/DollyZoomModuleEntry;
++    const-class v38, Lcom/android/camera/features/mode/film/slowshutter/SlowShutterModuleEntry;
+ 
+-    const-class v38, Lcom/android/camera/features/mode/film/dream/DreamModuleEntry;
++    const-class v39, Lcom/android/camera/features/mode/film/timefreeze/TimeFreezeModuleEntry;
+ 
+-    const-class v39, Lcom/android/camera/features/mode/film/slowshutter/SlowShutterModuleEntry;
++    const-class v40, Lcom/android/camera/features/mode/film/timebackflow/TimeBackflowModuleEntry;
+ 
+-    const-class v40, Lcom/android/camera/features/mode/film/timefreeze/TimeFreezeModuleEntry;
++    const-class v41, Lcom/android/camera/features/mode/more/MoreModuleEntry;
+ 
+-    const-class v41, Lcom/android/camera/features/mode/film/timebackflow/TimeBackflowModuleEntry;
++    const-class v42, Lcom/android/camera/features/mode/more/film/MoreFilmModuleEntry;
+ 
+-    const-class v42, Lcom/android/camera/features/mode/more/MoreModuleEntry;
++    const-class v43, Lcom/android/camera/features/mode/more/clone/MoreCloneModuleEntry;
+ 
+-    const-class v45, Lcom/android/camera/features/mode/more/vlog/MoreVVModuleEntry;
++    const-class v44, Lcom/android/camera/features/mode/more/vlog/MoreVVModuleEntry;
+ 
+-    const-class v46, Lcom/android/camera/features/mode/more/uninstall/MoreUnInstallModuleEntry;
++    const-class v45, Lcom/android/camera/features/mode/more/uninstall/MoreUnInstallModuleEntry;
+ 
+-    filled-new-array/range {v0 .. v46}, [Ljava/lang/Class;
++    filled-new-array/range {v0 .. v45}, [Ljava/lang/Class;
+ 
+     move-result-object v0
+ 
+@@ -278,7 +276,7 @@
+     move v4, v3
+ 
+     :goto_0
+-    const/16 v5, 0x2f
++    const/16 v5, 0x2e
+ 
+     if-ge v4, v5, :cond_1
+ 
+diff --git a/smali/com/android/camera/features/mode/moon/MoonModuleEntry.smali b/smali/com/android/camera/features/mode/moon/MoonModuleEntry.smali
+deleted file mode 100644
+index 4502d9ff..00000000
+--- a/smali/com/android/camera/features/mode/moon/MoonModuleEntry.smali
++++ /dev/null
+@@ -1,121 +0,0 @@
+-.class public Lcom/android/camera/features/mode/moon/MoonModuleEntry;
+-.super Lcom/android/camera/module/entry/BaseModuleEntry;
+-.source "SourceFile"
+-
+-
+-# direct methods
+-.method public constructor <init>(Landroid/content/Context;)V
+-    .locals 0
+-
+-    invoke-direct {p0, p1}, Lcom/android/camera/module/entry/BaseModuleEntry;-><init>(Landroid/content/Context;)V
+-
+-    return-void
+-.end method
+-
+-
+-# virtual methods
+-.method public getEntryName()Ljava/lang/String;
+-    .locals 0
+-    .annotation build Lcom/android/camera/jacoco/JacocoForceIgnore;
+-    .end annotation
+-
+-    const-class p0, Lcom/android/camera/features/mode/moon/MoonModuleEntry;
+-
+-    invoke-virtual {p0}, Ljava/lang/Class;->getName()Ljava/lang/String;
+-
+-    move-result-object p0
+-
+-    return-object p0
+-.end method
+-
+-.method public getModeItem()Ln2/a;
+-    .locals 4
+-
+-    const v0, 0x7f080c16
+-
+-    const v1, 0x7f080c15
+-
+-    const v2, 0x7f080513
+-
+-    const v3, 0x7f080c17
+-
+-    filled-new-array {v2, v3, v0, v1}, [I
+-
+-    move-result-object v0
+-
+-    const v1, 0x7f14095d
+-
+-    invoke-virtual {p0, v0, v1}, Lcom/android/camera/module/entry/BaseModuleEntry;->createComponentDataItem([II)Lcom/android/camera/data/data/d;
+-
+-    move-result-object p0
+-
+-    new-instance v0, Ln2/a;
+-
+-    invoke-direct {v0}, Ljava/lang/Object;-><init>()V
+-
+-    iput-object p0, v0, Ln2/a;->a:Lcom/android/camera/data/data/d;
+-
+-    const/4 p0, 0x0
+-
+-    iput-boolean p0, v0, Ln2/a;->b:Z
+-
+-    return-object v0
+-.end method
+-
+-.method public getModeUI()Lb1/r;
+-    .locals 1
+-
+-    new-instance v0, Lt1/a;
+-
+-    iget-object p0, p0, Lcom/android/camera/module/entry/BaseModuleEntry;->mContext:Landroid/content/Context;
+-
+-    invoke-direct {v0, p0}, Lb1/c;-><init>(Landroid/content/Context;)V
+-
+-    return-object v0
+-.end method
+-
+-.method public getModule()Lcom/android/camera/module/U;
+-    .locals 0
+-
+-    new-instance p0, Lcom/android/camera/module/SuperMoonModule;
+-
+-    invoke-direct {p0}, Lcom/android/camera/module/SuperMoonModule;-><init>()V
+-
+-    return-object p0
+-.end method
+-
+-.method public getModuleDevice()Lb1/s;
+-    .locals 1
+-
+-    new-instance p0, Lcom/xiaomi/microfilm/vlog/mode/d;
+-
+-    const/4 v0, 0x2
+-
+-    invoke-direct {p0, v0}, Lcom/xiaomi/microfilm/vlog/mode/d;-><init>(I)V
+-
+-    return-object p0
+-.end method
+-
+-.method public getModuleId()I
+-    .locals 0
+-
+-    const/16 p0, 0xbc
+-
+-    return p0
+-.end method
+-
+-.method public support()Z
+-    .locals 0
+-
+-    sget-boolean p0, LG6/c;->i:Z
+-
+-    sget-object p0, LG6/c$b;->a:LG6/c;
+-
+-    iget-object p0, p0, LG6/c;->e:Ldevice_common;
+-
+-    invoke-virtual {p0}, Ldevice_common;->V4()Z
+-
+-    move-result p0
+-
+-    return p0
+-.end method
+-- 
+2.53.0
+

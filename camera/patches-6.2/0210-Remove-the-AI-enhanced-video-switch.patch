@@ -1,0 +1,100 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: acerhizmq <acerhizm@protonmail.com>
+Date: Sat, 5 Dec 2026 15:29:00 +0300
+Subject: [PATCH 210/210] [R1403] Remove the AI-enhanced video switch
+
+The AI-enhanced video switch (f0/e, key pref_camera_ai_enhanced_video,
+config item 0xaf) needs the HAL AIEnhancementVideoSupportVersion tag,
+which veux does not report. f0/e.isSwitchOn read the saved "ON" with no
+capability check, so a value restored from another device could turn
+the pipeline on; it now always returns false, and every reader
+(FragmentTopConfig, data/data/A.r) sees the switch off. The 0xaf case in
+the config dispatcher z3/y.l, which toggled the switch through Y(), is
+removed, so a 0xaf click falls through to the dispatcher default. No
+top-bar builder in 6.2 creates item 0xaf, so no builder changes.
+---
+ smali/f0/e.smali          | 42 ++-------------------------------------
+ smali_classes2/z3/y.smali |  6 ------
+ 2 files changed, 2 insertions(+), 46 deletions(-)
+
+diff --git a/smali/f0/e.smali b/smali/f0/e.smali
+index efbda06d..6e02f65f 100644
+--- a/smali/f0/e.smali
++++ b/smali/f0/e.smali
+@@ -74,47 +74,9 @@
+ .end method
+ 
+ .method public final isSwitchOn(I)Z
+-    .locals 2
+-
+-    iget v0, p0, Lf0/e;->a:I
+-
+-    const/4 v1, 0x0
+-
+-    if-nez v0, :cond_2
+-
+-    const/16 v0, 0xa2
+-
+-    if-eq p1, v0, :cond_0
+-
+-    goto :goto_0
+-
+-    :cond_0
+-    invoke-static {}, LY/a;->f()Le0/p;
+-
+-    move-result-object v0
+-
+-    invoke-virtual {v0}, Le0/p;->N()Z
+-
+-    move-result v0
+-
+-    if-nez v0, :cond_1
+-
+-    return v1
+-
+-    :cond_1
+-    const-string v0, "ON"
+-
+-    invoke-virtual {p0, p1}, Lcom/android/camera/data/data/c;->getComponentValue(I)Ljava/lang/String;
+-
+-    move-result-object p0
+-
+-    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++    .locals 0
+ 
+-    move-result p0
++    const/4 p0, 0x0
+ 
+     return p0
+-
+-    :cond_2
+-    :goto_0
+-    return v1
+ .end method
+diff --git a/smali_classes2/z3/y.smali b/smali_classes2/z3/y.smali
+index 0a1992a2..e7202f75 100644
+--- a/smali_classes2/z3/y.smali
++++ b/smali_classes2/z3/y.smali
+@@ -22699,11 +22699,6 @@
+ 
+     goto/16 :goto_1b
+ 
+-    :sswitch_3b
+-    invoke-virtual/range {p0 .. p0}, Lz3/y;->Y()V
+-
+-    goto/16 :goto_1b
+-
+     :sswitch_3c
+     invoke-virtual/range {p0 .. p0}, Lz3/y;->R2()V
+ 
+@@ -22878,7 +22873,6 @@
+         0xa9 -> :sswitch_3e
+         0xaa -> :sswitch_3d
+         0xac -> :sswitch_3c
+-        0xaf -> :sswitch_3b
+         0xb2 -> :sswitch_3a
+         0xb3 -> :sswitch_39
+         0xb4 -> :sswitch_38
+-- 
+2.53.0
+

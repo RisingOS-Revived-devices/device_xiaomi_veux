@@ -1,0 +1,348 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: acerhizmq <acerhizm@protonmail.com>
+Date: Sat, 5 Dec 2026 15:28:09 +0300
+Subject: [PATCH 207/210] [R0440] Remove Night video
+
+Super night video needs a vendor night video pipeline veux lacks.
+NightVideoModuleEntry (0xd6) is deleted and dropped from the mode list
+(Z0/a). Every read of o7 outside the device classes is replaced by
+false (z1/a, e0/q, O1/d, A1/a, C3/c). The SUPER_NIGHT_VIDEO intent mode
+name in e0/q.d now resolves to photo, and a saved 0xd6 maps to photo
+through StartControl.mapRemovedMode (0200).
+---
+ smali/A1/a.smali                              |   4 +-
+ smali/O1/d.smali                              |   4 +-
+ smali/Z0/a.smali                              |  62 +++++-----
+ .../night/video/NightVideoModuleEntry.smali   | 107 ------------------
+ smali/e0/q.smali                              |  11 +-
+ smali/z1/a.smali                              |   4 +-
+ smali_classes2/C3/c.smali                     |   4 +-
+ 7 files changed, 36 insertions(+), 160 deletions(-)
+ delete mode 100644 smali/com/android/camera/features/mode/night/video/NightVideoModuleEntry.smali
+
+diff --git a/smali/A1/a.smali b/smali/A1/a.smali
+index bc44a529..1c24ec7d 100644
+--- a/smali/A1/a.smali
++++ b/smali/A1/a.smali
+@@ -136,9 +136,7 @@
+     :cond_0
+     iget-object v0, v0, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v0}, Ldevice_common;->o7()Z
+-
+-    move-result v1
++    const/4 v1, 0x0
+ 
+     if-eqz v1, :cond_1
+ 
+diff --git a/smali/O1/d.smali b/smali/O1/d.smali
+index e720b311..ad7d1de6 100644
+--- a/smali/O1/d.smali
++++ b/smali/O1/d.smali
+@@ -637,9 +637,7 @@
+ 
+     if-nez v1, :cond_b
+ 
+-    invoke-virtual {p0}, Ldevice_common;->o7()Z
+-
+-    move-result v1
++    const/4 v1, 0x0
+ 
+     if-eqz v1, :cond_b
+ 
+diff --git a/smali/Z0/a.smali b/smali/Z0/a.smali
+index b05c109a..b3574b3e 100644
+--- a/smali/Z0/a.smali
++++ b/smali/Z0/a.smali
+@@ -31,7 +31,7 @@
+ 
+ # direct methods
+ .method static constructor <clinit>()V
+-    .locals 35
++    .locals 34
+ 
+     const-class v0, Lcom/android/camera/features/mode/capture/CaptureModuleEntry;
+ 
+@@ -47,63 +47,61 @@
+ 
+     const-class v6, Lcom/android/camera/features/mode/night/photo/NightModuleEntry;
+ 
+-    const-class v7, Lcom/android/camera/features/mode/night/video/NightVideoModuleEntry;
++    const-class v7, Lcom/android/camera/features/mode/pixel/PixelModuleEntry;
+ 
+-    const-class v8, Lcom/android/camera/features/mode/pixel/PixelModuleEntry;
++    const-class v8, Lcom/xiaomi/microfilm/milive/mode/MiLiveModuleEntry;
+ 
+-    const-class v9, Lcom/xiaomi/microfilm/milive/mode/MiLiveModuleEntry;
++    const-class v9, Lcom/xiaomi/milive/mode/MiLiveMasterModuleEntry;
+ 
+-    const-class v10, Lcom/xiaomi/milive/mode/MiLiveMasterModuleEntry;
++    const-class v10, Lcom/android/camera/features/mode/fun/FunModuleEntry;
+ 
+-    const-class v11, Lcom/android/camera/features/mode/fun/FunModuleEntry;
++    const-class v11, Lcom/android/camera/features/mode/pano/pano3/PanoModuleEntry;
+ 
+-    const-class v12, Lcom/android/camera/features/mode/pano/pano3/PanoModuleEntry;
++    const-class v12, Lcom/android/camera/features/mode/pano/wideselfie/WideSelfieModuleEntry;
+ 
+-    const-class v13, Lcom/android/camera/features/mode/pano/wideselfie/WideSelfieModuleEntry;
++    const-class v13, Lcom/android/camera/features/mode/doc/DocModuleEntry;
+ 
+-    const-class v14, Lcom/android/camera/features/mode/doc/DocModuleEntry;
++    const-class v14, Lcom/android/camera/features/mode/idcard/IDCardModuleEntry;
+ 
+-    const-class v15, Lcom/android/camera/features/mode/idcard/IDCardModuleEntry;
++    const-class v15, Lcom/android/camera/features/mode/slow/SlowMotionModuleEntry;
+ 
+-    const-class v16, Lcom/android/camera/features/mode/slow/SlowMotionModuleEntry;
++    const-class v16, Lcom/android/camera/features/mode/fast/FastMotionModuleEntry;
+ 
+-    const-class v17, Lcom/android/camera/features/mode/fast/FastMotionModuleEntry;
++    const-class v17, Lcom/xiaomi/mimoji/common/module/MimojiModuleEntry;
+ 
+-    const-class v18, Lcom/xiaomi/mimoji/common/module/MimojiModuleEntry;
++    const-class v18, Lcom/xiaomi/mimoji/common/module/MimojiVideoModuleEntry;
+ 
+-    const-class v19, Lcom/xiaomi/mimoji/common/module/MimojiVideoModuleEntry;
++    const-class v19, Lcom/android/camera/features/mode/aiwatermark/AIWaterModuleEntry;
+ 
+-    const-class v20, Lcom/android/camera/features/mode/aiwatermark/AIWaterModuleEntry;
++    const-class v20, Lcom/android/camera/features/mode/ambilight/AmbilightModuleEntry;
+ 
+-    const-class v21, Lcom/android/camera/features/mode/ambilight/AmbilightModuleEntry;
++    const-class v21, Lcom/android/camera/features/mode/starfield/LongExposureModuleEntry;
+ 
+-    const-class v22, Lcom/android/camera/features/mode/starfield/LongExposureModuleEntry;
++    const-class v22, Lcom/xiaomi/microfilm/dualcam/mode/DualCamModuleEntry;
+ 
+-    const-class v23, Lcom/xiaomi/microfilm/dualcam/mode/DualCamModuleEntry;
++    const-class v23, Lcom/xiaomi/microfilm/vlog/mode/VlogModuleEntry;
+ 
+-    const-class v24, Lcom/xiaomi/microfilm/vlog/mode/VlogModuleEntry;
++    const-class v24, Lcom/xiaomi/microfilm/vlogpro/mode/VlogProModuleEntry;
+ 
+-    const-class v25, Lcom/xiaomi/microfilm/vlogpro/mode/VlogProModuleEntry;
++    const-class v25, Lcom/xiaomi/microfilm/mode/MicroFilmModuleEntry;
+ 
+-    const-class v26, Lcom/xiaomi/microfilm/mode/MicroFilmModuleEntry;
++    const-class v26, Lcom/android/camera/features/mode/cosmeticmirror/CosmeticMirrorModuleEntry;
+ 
+-    const-class v27, Lcom/android/camera/features/mode/cosmeticmirror/CosmeticMirrorModuleEntry;
++    const-class v27, Lcom/android/camera/features/mode/street/StreetModuleEntry;
+ 
+-    const-class v28, Lcom/android/camera/features/mode/street/StreetModuleEntry;
++    const-class v28, Lcom/android/camera/features/mode/equipstreet/EquipStreetModuleEntry;
+ 
+-    const-class v29, Lcom/android/camera/features/mode/equipstreet/EquipStreetModuleEntry;
++    const-class v29, Lcom/android/camera/features/mode/polaroid/PolaroidModuleEntry;
+ 
+-    const-class v30, Lcom/android/camera/features/mode/polaroid/PolaroidModuleEntry;
++    const-class v30, Lcom/android/camera/features/mode/shothelper/FriendModuleEntry;
+ 
+-    const-class v31, Lcom/android/camera/features/mode/shothelper/FriendModuleEntry;
++    const-class v31, Lcom/android/camera/features/mode/more/MoreModuleEntry;
+ 
+-    const-class v32, Lcom/android/camera/features/mode/more/MoreModuleEntry;
++    const-class v32, Lcom/android/camera/features/mode/more/vlog/MoreVVModuleEntry;
+ 
+-    const-class v33, Lcom/android/camera/features/mode/more/vlog/MoreVVModuleEntry;
++    const-class v33, Lcom/android/camera/features/mode/more/uninstall/MoreUnInstallModuleEntry;
+ 
+-    const-class v34, Lcom/android/camera/features/mode/more/uninstall/MoreUnInstallModuleEntry;
+-
+-    filled-new-array/range {v0 .. v34}, [Ljava/lang/Class;
++    filled-new-array/range {v0 .. v33}, [Ljava/lang/Class;
+ 
+     move-result-object v0
+ 
+@@ -254,7 +252,7 @@
+     move v4, v3
+ 
+     :goto_0
+-    const/16 v5, 0x23
++    const/16 v5, 0x22
+ 
+     if-ge v4, v5, :cond_1
+ 
+diff --git a/smali/com/android/camera/features/mode/night/video/NightVideoModuleEntry.smali b/smali/com/android/camera/features/mode/night/video/NightVideoModuleEntry.smali
+deleted file mode 100644
+index f0fd7242..00000000
+--- a/smali/com/android/camera/features/mode/night/video/NightVideoModuleEntry.smali
++++ /dev/null
+@@ -1,107 +0,0 @@
+-.class public Lcom/android/camera/features/mode/night/video/NightVideoModuleEntry;
+-.super Lcom/android/camera/module/entry/BaseModuleEntry;
+-.source "SourceFile"
+-
+-
+-# direct methods
+-.method public constructor <init>(Landroid/content/Context;)V
+-    .locals 0
+-
+-    invoke-direct {p0, p1}, Lcom/android/camera/module/entry/BaseModuleEntry;-><init>(Landroid/content/Context;)V
+-
+-    return-void
+-.end method
+-
+-
+-# virtual methods
+-.method public getEntryName()Ljava/lang/String;
+-    .locals 0
+-    .annotation build Lcom/android/camera/jacoco/JacocoForceIgnore;
+-    .end annotation
+-
+-    const-class p0, Lcom/android/camera/features/mode/night/video/NightVideoModuleEntry;
+-
+-    invoke-virtual {p0}, Ljava/lang/Class;->getName()Ljava/lang/String;
+-
+-    move-result-object p0
+-
+-    return-object p0
+-.end method
+-
+-.method public getModeUI()Lb1/r;
+-    .locals 1
+-
+-    new-instance v0, LA1/a;
+-
+-    iget-object p0, p0, Lcom/android/camera/module/entry/BaseModuleEntry;->mContext:Landroid/content/Context;
+-
+-    invoke-direct {v0, p0}, Lb1/c;-><init>(Landroid/content/Context;)V
+-
+-    return-object v0
+-.end method
+-
+-.method public getModule()Lcom/android/camera/module/U;
+-    .locals 0
+-
+-    new-instance p0, Lcom/android/camera/module/video/SuperNightVideoModule;
+-
+-    invoke-direct {p0}, Lcom/android/camera/module/video/SuperNightVideoModule;-><init>()V
+-
+-    return-object p0
+-.end method
+-
+-.method public getModuleDevice()Lb1/s;
+-    .locals 1
+-
+-    new-instance p0, LA1/b;
+-
+-    const/4 v0, 0x1
+-
+-    invoke-direct {p0, v0}, Lb1/a;-><init>(I)V
+-
+-    return-object p0
+-.end method
+-
+-.method public getModuleId()I
+-    .locals 0
+-
+-    const/16 p0, 0xd6
+-
+-    return p0
+-.end method
+-
+-.method public support()Z
+-    .locals 1
+-    .annotation build Lcom/android/camera/jacoco/JacocoForceIgnore;
+-    .end annotation
+-
+-    sget-boolean p0, LG6/c;->i:Z
+-
+-    sget-object p0, LG6/c$b;->a:LG6/c;
+-
+-    iget-object v0, p0, LG6/c;->e:Ldevice_common;
+-
+-    invoke-virtual {v0}, Ldevice_common;->y5()Z
+-
+-    move-result v0
+-
+-    if-eqz v0, :cond_0
+-
+-    iget-object p0, p0, LG6/c;->e:Ldevice_common;
+-
+-    invoke-virtual {p0}, Ldevice_common;->o7()Z
+-
+-    move-result p0
+-
+-    if-eqz p0, :cond_0
+-
+-    const/4 p0, 0x1
+-
+-    goto :goto_0
+-
+-    :cond_0
+-    const/4 p0, 0x0
+-
+-    :goto_0
+-    return p0
+-.end method
+diff --git a/smali/e0/q.smali b/smali/e0/q.smali
+index e0f684ec..1bf88721 100644
+--- a/smali/e0/q.smali
++++ b/smali/e0/q.smali
+@@ -808,11 +808,6 @@
+ 
+     goto :goto_1
+ 
+-    :pswitch_f
+-    const/16 p0, 0xd6
+-
+-    goto :goto_1
+-
+     :pswitch_10
+     const/16 p0, 0xe1
+ 
+@@ -911,7 +906,7 @@
+         :pswitch_12
+         :pswitch_11
+         :pswitch_10
+-        :pswitch_f
++        :pswitch_11
+         :pswitch_11
+         :pswitch_d
+         :pswitch_c
+@@ -4101,9 +4096,7 @@
+ 
+     iget-object v4, v4, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v4}, Ldevice_common;->o7()Z
+-
+-    move-result v4
++    const/4 v4, 0x0
+ 
+     if-nez v4, :cond_93
+ 
+diff --git a/smali/z1/a.smali b/smali/z1/a.smali
+index 7ed5c3a9..183bd00c 100644
+--- a/smali/z1/a.smali
++++ b/smali/z1/a.smali
+@@ -243,9 +243,7 @@
+     :cond_0
+     iget-object v1, v1, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v1}, Ldevice_common;->o7()Z
+-
+-    move-result v2
++    const/4 v2, 0x0
+ 
+     const/16 v4, 0xc1
+ 
+diff --git a/smali_classes2/C3/c.smali b/smali_classes2/C3/c.smali
+index f0614ae9..9136ccd6 100644
+--- a/smali_classes2/C3/c.smali
++++ b/smali_classes2/C3/c.smali
+@@ -1226,9 +1226,7 @@
+ 
+     iget-object v2, v9, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v2}, Ldevice_common;->o7()Z
+-
+-    move-result v2
++    const/4 v2, 0x0
+ 
+     if-nez v2, :cond_1a
+ 
+-- 
+2.53.0
+

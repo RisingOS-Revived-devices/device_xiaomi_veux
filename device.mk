@@ -484,4 +484,9 @@ PRODUCT_PACKAGES += \
 $(call inherit-product, vendor/xiaomi/veux/veux-vendor.mk)
 
 # Leica Camera (HolyBear)
-$(call inherit-product, device/xiaomi/camera/miuicamera.mk)
+$(call inherit-product, device/xiaomi/veux/camera/miuicamera.mk)
+
+# Old standalone camera checkouts define the same modules; keep Soong out of them
+PRODUCT_SOURCE_ROOT_DIRS += \
+    -device/xiaomi/camera \
+    -vendor/xiaomi/camera

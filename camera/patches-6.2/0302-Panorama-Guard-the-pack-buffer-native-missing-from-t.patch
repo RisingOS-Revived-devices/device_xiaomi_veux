@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: acerhizmq <acerhizm@protonmail.com>
+Date: Sat, 5 Dec 2026 17:27:31 +0300
+Subject: [PATCH] [Panorama] Guard the pack-buffer native missing from the 5.0
+ panorama lib
+
+---
+ .../com/android/camera/panorama/MorphoPanoramaGP3.smali  | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/smali_classes2/com/android/camera/panorama/MorphoPanoramaGP3.smali b/smali_classes2/com/android/camera/panorama/MorphoPanoramaGP3.smali
+index 24905676..b5b0f3ac 100644
+--- a/smali_classes2/com/android/camera/panorama/MorphoPanoramaGP3.smali
++++ b/smali_classes2/com/android/camera/panorama/MorphoPanoramaGP3.smali
+@@ -1207,12 +1207,21 @@
+ 
+     if-eqz v2, :cond_0
+ 
++    # The 5.0 /system/lib64/libmorpho_panorama_gp3.so has no JNI entry for this native: keep the lib default (what 5.0 ran) and report success.
++    :try_start_0
+     invoke-direct {p0, v0, v1, p1}, Lcom/android/camera/panorama/MorphoPanoramaGP3;->nativeSetUsePackBuffer(JI)I
++    :try_end_0
++    .catch Ljava/lang/UnsatisfiedLinkError; {:try_start_0 .. :try_end_0} :catch_0
+ 
+     move-result p0
+ 
+     goto :goto_0
+ 
++    :catch_0
++    const/4 p0, 0x0
++
++    goto :goto_0
++
+     :cond_0
+     const p0, -0x7ffffffe
+ 
+-- 
+2.53.0
+

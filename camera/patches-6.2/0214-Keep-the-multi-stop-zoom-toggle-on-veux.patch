@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: acerhizmq <acerhizm@protonmail.com>
+Date: Sat, 12 Dec 2026 23:45:00 +0300
+Subject: [PATCH 214/214] [R0392] Keep the multi-stop zoom toggle on veux
+
+With 0212 the Photo toggle table is [0.6, 1, 2], but the toggle still
+showed one button. Z1/q.b() suppresses the toggle when
+G6/c.q() && !j4(): veux has l1() = -1 and no telephoto, so q() is
+true, and j4() was the device_common default false. g() then replaced
+the stops with [1.0]. The stock non-SAT Redmi classes that use this
+table (Breeze/Beryl/Citrine) return j4() = true; veux now does too.
+5.0 never suppressed the toggle (its DataItemFeature.n2() was forced
+false). peux extends veux and inherits it.
+---
+ smali_classes3/veux.smali | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/smali_classes3/veux.smali b/smali_classes3/veux.smali
+index 4370d4c..3c33fa6 100644
+--- a/smali_classes3/veux.smali
++++ b/smali_classes3/veux.smali
+@@ -1925,6 +1925,16 @@
+ .end method
+ 
+ 
++# R0392 veux=true: keep the multi-stop zoom toggle on a non-SAT device
++.method public j4()Z
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++
+ # R0407 veux=-1
+ .method public l1()I
+     .locals 1
+-- 
+2.53.0
+

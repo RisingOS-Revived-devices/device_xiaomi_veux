@@ -1,0 +1,28 @@
+From 6a23239362d3ce8f556cfbc6a99574caea20ba1d Mon Sep 17 00:00:00 2001
+From: acerhizmq <acerhizm@protonmail.com>
+Date: Sat, 5 Dec 2026 14:52:49 +0300
+Subject: [PATCH 101/102] [R1534,R1535] Enable Pro custom quality only when the
+ device has the colour temperature tag
+
+D1 returned true unconditionally, so Pro mode wrote colour temperature/tune tags veux lacks and skipped the contrast/saturation/sharpness picture style. Return p3(caps, customtemperatureLevel) instead. Devices that have the tag (zeus) keep the old result.
+---
+ smali_classes2/w5/d.smali | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/smali_classes2/w5/d.smali b/smali_classes2/w5/d.smali
+index 0990342f..054c09f8 100644
+--- a/smali_classes2/w5/d.smali
++++ b/smali_classes2/w5/d.smali
+@@ -1327,7 +1327,11 @@
+ .method public static D1(Lw5/c;)Z
+     .locals 3
+ 
+-    const/4 v0, 0x1
++    const-string v0, "com.xiaomi.customcolortemperature.customtemperatureLevel"
++
++    invoke-static {p0, v0}, Lw5/d;->p3(Lw5/c;Ljava/lang/String;)Z
++
++    move-result v0
+ 
+     invoke-static {v0}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+ 

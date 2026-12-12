@@ -1,0 +1,88 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: acerhizmq <acerhizm@protonmail.com>
+Date: Sat, 12 Dec 2026 23:10:00 +0300
+Subject: [PATCH 212/212] [R0380] Restore the 0.6x ultra-wide button on veux
+
+6.2 takes the back camera's zoom buttons for Photo and Video from
+device_common.i1(), a map from mode to stop list (Ya/g.k). The veux
+class returned the device_common default (null), so Photo and Video
+only got [1.0] and the ultra-wide could not be reached. 5.0 gave veux
+"capture:0.6:1.0:2.0;supernight:1.0:2.0" from
+Veux.getSupportedButtonOuterZooms(). veux.i1() now returns the same
+table as the redmi_phone1 template: Photo 0xa3 = [0.6, 1, 2] (Video
+reuses it), Night 0xad = [1, 2]. peux extends veux and inherits it.
+The other i1() readers only look up 0xab, which stays absent.
+---
+ smali_classes3/veux.smali | 51 +++++++++++++++++++++++++++++++++++++++++----
+ 1 file changed, 47 insertions(+), 4 deletions(-)
+
+diff --git a/smali_classes3/veux.smali b/smali_classes3/veux.smali
+index 95ded1c..4370d4c 100644
+--- a/smali_classes3/veux.smali
++++ b/smali_classes3/veux.smali
+@@ -1682,15 +1682,58 @@
+ .end method
+ 
+ 
+-# R0380 veux=null (device_common default)
++# R0380 veux = 5.0 button zooms: capture 0.6/1/2, supernight 1/2 (Redmi template)
+ .method public i1()Landroid/util/SparseArray;
+-    .locals 2
++    .locals 4
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "()",
++            "Landroid/util/SparseArray<",
++            "[",
++            "Ljava/lang/Float;",
++            ">;"
++        }
++    .end annotation
++
++    new-instance p0, Landroid/util/SparseArray;
+ 
+-    invoke-super {p0}, Ldevice_common;->i1()Landroid/util/SparseArray;
++    invoke-direct {p0}, Landroid/util/SparseArray;-><init>()V
++
++    const v0, 0x3f19999a    # 0.6f
++
++    invoke-static {v0}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
+ 
+     move-result-object v0
+ 
+-    return-object v0
++    const/high16 v1, 0x3f800000    # 1.0f
++
++    invoke-static {v1}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
++
++    move-result-object v1
++
++    const/high16 v2, 0x40000000    # 2.0f
++
++    invoke-static {v2}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
++
++    move-result-object v2
++
++    filled-new-array {v0, v1, v2}, [Ljava/lang/Float;
++
++    move-result-object v0
++
++    const/16 v3, 0xa3
++
++    invoke-virtual {p0, v3, v0}, Landroid/util/SparseArray;->put(ILjava/lang/Object;)V
++
++    filled-new-array {v1, v2}, [Ljava/lang/Float;
++
++    move-result-object v0
++
++    const/16 v1, 0xad
++
++    invoke-virtual {p0, v1, v0}, Landroid/util/SparseArray;->put(ILjava/lang/Object;)V
++
++    return-object p0
+ .end method
+ 
+ 
+-- 
+2.53.0
+

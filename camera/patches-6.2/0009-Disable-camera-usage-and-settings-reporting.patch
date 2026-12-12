@@ -1,0 +1,110 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Arian <arian.kulmer@web.de>
+Date: Fri, 4 Dec 2026 12:00:00 +0300
+Subject: [PATCH] Disable camera usage and settings reporting
+
+Ported to 6.2.000360.1.
+
+- SettingUploadJobService: disable the service and stop scheduling the
+  daily (network-required, persisted) job; the stale job is still
+  cancelled.
+- OneTrack: 6.2 has no pref_camera_statistic* bools any more. The only
+  OneTrack instance is created in La/a.a() (MiStatsWrapper.initTrack)
+  when camera.camera_statistic (default true) is set; never create it.
+  Every track call goes through La/b.a(), which is a no-op while
+  La/b.a (initialised) stays false.
+---
+ AndroidManifest.xml                               |  2 +-
+ smali/La/a.smali                                  |  6 +--
+ .../statistic/SettingUploadJobService.smali       | 45 ---------------------
+ 3 files changed, 2 insertions(+), 51 deletions(-)
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 9389d7b447099133de10b82e99b32ebeb20c3a29..a627d1cfbe7c710bfbc74bd0b9e5f3ea50b5e764 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -120,7 +120,7 @@
+         <meta-data android:name="miui.supportFlipFullScreen" android:value="0"/>
+         <meta-data android:name="miui.screenOrientation" android:value="1.sensor,2.portrait,3.fullSensor,4.sensorPortrait"/>
+         <meta-data android:name="miui.isIgnoreOrientationRequest" android:value="true"/>
+-        <service android:name="com.android.camera.statistic.SettingUploadJobService" android:permission="android.permission.BIND_JOB_SERVICE"/>
++        <service android:enabled="false" android:name="com.android.camera.statistic.SettingUploadJobService" android:permission="android.permission.BIND_JOB_SERVICE"/>
+         <receiver android:exported="true" android:name="com.android.camera.CameraButtonIntentReceiver">
+             <intent-filter>
+                 <action android:name="android.intent.action.CAMERA_BUTTON"/>
+diff --git a/smali/La/a.smali b/smali/La/a.smali
+index 500b4f2380ae209cb5f325edc9cf635ba4befff9..6cd58e2aa5262d09c563d1d25e0b10bf9b84b9b0 100644
+--- a/smali/La/a.smali
++++ b/smali/La/a.smali
+@@ -111,11 +111,7 @@
+ 
+     sput-boolean v10, LLa/b;->b:Z
+ 
+-    const-string v10, "camera.camera_statistic"
+-
+-    invoke-static {v10, v4}, LYa/f;->c(Ljava/lang/String;Z)Z
+-
+-    move-result v10
++    const/4 v10, 0x0
+ 
+     if-eqz v10, :cond_1
+ 
+diff --git a/smali_classes2/com/android/camera/statistic/SettingUploadJobService.smali b/smali_classes2/com/android/camera/statistic/SettingUploadJobService.smali
+index 9be252ae31812af0a706a16e02034a6e4c99b235..e413762f325b49ce6e08174004a53d65cde0d336 100644
+--- a/smali_classes2/com/android/camera/statistic/SettingUploadJobService.smali
++++ b/smali_classes2/com/android/camera/statistic/SettingUploadJobService.smali
+@@ -46,51 +46,6 @@
+ 
+     invoke-virtual {v0, v3}, Landroid/app/job/JobScheduler;->cancel(I)V
+ 
+-    new-instance v4, Landroid/content/ComponentName;
+-
+-    const-class v5, Lcom/android/camera/statistic/SettingUploadJobService;
+-
+-    invoke-direct {v4, p0, v5}, Landroid/content/ComponentName;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
+-
+-    new-instance p0, Landroid/app/job/JobInfo$Builder;
+-
+-    invoke-direct {p0, v3, v4}, Landroid/app/job/JobInfo$Builder;-><init>(ILandroid/content/ComponentName;)V
+-
+-    const/4 v3, 0x2
+-
+-    invoke-virtual {p0, v3}, Landroid/app/job/JobInfo$Builder;->setRequiredNetworkType(I)Landroid/app/job/JobInfo$Builder;
+-
+-    move-result-object p0
+-
+-    const-wide/32 v3, 0x5265c00
+-
+-    invoke-virtual {p0, v3, v4}, Landroid/app/job/JobInfo$Builder;->setMinimumLatency(J)Landroid/app/job/JobInfo$Builder;
+-
+-    move-result-object p0
+-
+-    const/4 v3, 0x1
+-
+-    invoke-virtual {p0, v3}, Landroid/app/job/JobInfo$Builder;->setPersisted(Z)Landroid/app/job/JobInfo$Builder;
+-
+-    move-result-object p0
+-
+-    invoke-virtual {p0}, Landroid/app/job/JobInfo$Builder;->build()Landroid/app/job/JobInfo;
+-
+-    move-result-object p0
+-
+-    invoke-virtual {v0, p0}, Landroid/app/job/JobScheduler;->schedule(Landroid/app/job/JobInfo;)I
+-
+-    move-result p0
+-
+-    if-gtz p0, :cond_1
+-
+-    const-string/jumbo p0, "scheduleJob failed: job id is 17495010"
+-
+-    new-array v0, v1, [Ljava/lang/Object;
+-
+-    invoke-static {v2, p0, v0}, Lcom/android/camera/log/Log;->w(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+-
+-    :cond_1
+     return-void
+ .end method
+ 
+-- 
+2.53.0
+

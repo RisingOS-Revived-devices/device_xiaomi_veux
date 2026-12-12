@@ -1,0 +1,161 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: acerhizmq <acerhizm@protonmail.com>
+Date: Sat, 5 Dec 2026 15:22:43 +0300
+Subject: [PATCH 201/210] [R0128,R0237] Remove 8K and 4K 120 fps video
+
+veux records neither 4K nor 8K. Every read of the device flags D5 (8K /
+4K 120 tips and paths) and R2 (8K / 4K 120 tip and video speed) outside
+the device classes is replaced by false, so no device class value can
+bring the tips, durations or speed entries back: b0/V, data/data/q,
+z3/y, VideoModule, video/D, w5/c, w5/d.
+---
+ smali/b0/V.smali                                          | 8 ++------
+ smali/com/android/camera/data/data/q.smali                | 4 +---
+ .../com/android/camera/module/VideoModule.smali           | 4 +---
+ smali_classes2/com/android/camera/module/video/D.smali    | 4 +---
+ smali_classes2/w5/c.smali                                 | 8 ++------
+ smali_classes2/w5/d.smali                                 | 4 +---
+ smali_classes2/z3/y.smali                                 | 8 ++------
+ 7 files changed, 10 insertions(+), 30 deletions(-)
+
+diff --git a/smali/b0/V.smali b/smali/b0/V.smali
+index 4c470715..dac66c07 100644
+--- a/smali/b0/V.smali
++++ b/smali/b0/V.smali
+@@ -1184,9 +1184,7 @@
+ 
+     iget-object p0, p0, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {p0}, Ldevice_common;->D5()Z
+-
+-    move-result p0
++    const/16 p0, 0x0
+ 
+     const/16 v0, 0x18
+ 
+@@ -1394,9 +1392,7 @@
+ 
+     iget-object v1, v1, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v1}, Ldevice_common;->D5()Z
+-
+-    move-result v1
++    const/4 v1, 0x0
+ 
+     if-eqz v1, :cond_19
+ 
+diff --git a/smali/com/android/camera/data/data/q.smali b/smali/com/android/camera/data/data/q.smali
+index 6cb991bd..cb20b634 100644
+--- a/smali/com/android/camera/data/data/q.smali
++++ b/smali/com/android/camera/data/data/q.smali
+@@ -372,9 +372,7 @@
+ 
+     iget-object v0, v0, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v0}, Ldevice_common;->D5()Z
+-
+-    move-result v0
++    const/4 v0, 0x0
+ 
+     const/4 v1, 0x0
+ 
+diff --git a/smali_classes2/com/android/camera/module/VideoModule.smali b/smali_classes2/com/android/camera/module/VideoModule.smali
+index 8567d9f5..08ca6a3a 100644
+--- a/smali_classes2/com/android/camera/module/VideoModule.smali
++++ b/smali_classes2/com/android/camera/module/VideoModule.smali
+@@ -6002,9 +6002,7 @@
+ 
+     iget-object v3, v1, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v3}, Ldevice_common;->D5()Z
+-
+-    move-result v3
++    const/4 v3, 0x0
+ 
+     const-wide/16 v5, 0xa2
+ 
+diff --git a/smali_classes2/com/android/camera/module/video/D.smali b/smali_classes2/com/android/camera/module/video/D.smali
+index 9dfb4da4..7fe4682d 100644
+--- a/smali_classes2/com/android/camera/module/video/D.smali
++++ b/smali_classes2/com/android/camera/module/video/D.smali
+@@ -1787,9 +1787,7 @@
+ 
+     iget-object v6, v6, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v6}, Ldevice_common;->R2()Z
+-
+-    move-result v6
++    const/4 v6, 0x0
+ 
+     :goto_18
+     const v7, 0x57e40
+diff --git a/smali_classes2/w5/c.smali b/smali_classes2/w5/c.smali
+index 333e79f5..1aeb71cd 100644
+--- a/smali_classes2/w5/c.smali
++++ b/smali_classes2/w5/c.smali
+@@ -2505,9 +2505,7 @@
+ 
+     iget-object v0, v0, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v0}, Ldevice_common;->D5()Z
+-
+-    move-result v0
++    const/4 v0, 0x0
+ 
+     if-nez v0, :cond_0
+ 
+@@ -2534,9 +2532,7 @@
+ 
+     iget-object v0, v0, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v0}, Ldevice_common;->D5()Z
+-
+-    move-result v0
++    const/4 v0, 0x0
+ 
+     if-nez v0, :cond_0
+ 
+diff --git a/smali_classes2/w5/d.smali b/smali_classes2/w5/d.smali
+index 054c09f8..3f81645a 100644
+--- a/smali_classes2/w5/d.smali
++++ b/smali_classes2/w5/d.smali
+@@ -15475,9 +15475,7 @@
+ 
+     iget-object v5, v5, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v5}, Ldevice_common;->D5()Z
+-
+-    move-result v5
++    const/4 v5, 0x0
+ 
+     if-eqz v5, :cond_1
+ 
+diff --git a/smali_classes2/z3/y.smali b/smali_classes2/z3/y.smali
+index 14c1f2a5..24f4ae9b 100644
+--- a/smali_classes2/z3/y.smali
++++ b/smali_classes2/z3/y.smali
+@@ -10280,9 +10280,7 @@
+ 
+     iget-object v3, v2, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v3}, Ldevice_common;->D5()Z
+-
+-    move-result v3
++    const/4 v3, 0x0
+ 
+     if-nez v3, :cond_6
+ 
+@@ -10351,9 +10349,7 @@
+     :cond_8
+     iget-object p0, v2, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {p0}, Ldevice_common;->R2()Z
+-
+-    move-result p0
++    const/16 p0, 0x0
+ 
+     :goto_0
+     if-eqz p0, :cond_b
+-- 
+2.53.0
+

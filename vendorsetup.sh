@@ -15,15 +15,6 @@ if [ ! -d "packages/apps/ViPER4AndroidFX" ]; then
     git clone https://github.com/AxionAOSP/android_packages_apps_ViPER4AndroidFX.git -b v4a packages/apps/ViPER4AndroidFX
 fi
 
-# Xiaomi Camera (MIUI Camera)
-if [ ! -d "device/xiaomi/camera" ]; then
-    git clone https://github.com/acerhizmq/device_xiaomi_camera.git device/xiaomi/camera
-fi
-
-if [ ! -d "vendor/xiaomi/camera" ]; then
-    git clone https://github.com/acerhizmq/vendor_xiaomi_camera.git vendor/xiaomi/camera
-fi
-
 # Dolby
 if [ ! -d "hardware/dolby" ]; then
     git clone https://github.com/acerhizmq/hardware_dolby.git hardware/dolby

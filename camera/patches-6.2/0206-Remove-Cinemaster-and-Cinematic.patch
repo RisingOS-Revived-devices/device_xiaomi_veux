@@ -1,0 +1,534 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: acerhizmq <acerhizm@protonmail.com>
+Date: Sat, 5 Dec 2026 15:27:47 +0300
+Subject: [PATCH 206/210] [R0196,R0212] Remove Cinemaster and Cinematic
+
+Both video modes depend on the film pipeline removed in the previous
+commit (user decision 2026-12-05: strip them with Film).
+CinemasterModuleEntry (0xa4) and CinematicModuleEntry (0xe3) are deleted
+and dropped from the mode list (Z0/a). Every read of M1 and O1 outside
+the device classes is replaced by false. The CINEMASTER and CINEMATIC
+intent mode names in e0/q.d now resolve to photo, and a saved 0xa4 or
+0xe3 maps to photo through StartControl.mapRemovedMode (0200). The
+mode-scoped keys pref_camera_cinemaster_lens and
+pref_cinemaster_mode_movie_solid_key are only built for mode 0xa4 and
+have no res/xml row, so nothing shows them.
+---
+ smali/Z0/a.smali                              |  24 ++-
+ smali/com/android/camera/data/data/q.smali    |   4 +-
+ .../FragmentParameterDescription.smali        |   4 +-
+ .../cinemaster/CinemasterModuleEntry.smali    | 149 ------------------
+ .../mode/cinematic/CinematicModuleEntry.smali | 121 --------------
+ .../camera/features/mode/pro/rec/a.smali      |   4 +-
+ .../camera/guide/FragmentNewBieGuide.smali    |   4 +-
+ smali/d1/a.smali                              |   4 +-
+ smali/e0/q.smali                              |  14 +-
+ .../module/video/FastMotionModule.smali       |   4 +-
+ smali_classes3/G6/c.smali                     |   8 +-
+ 11 files changed, 20 insertions(+), 320 deletions(-)
+ delete mode 100644 smali/com/android/camera/features/mode/cinemaster/CinemasterModuleEntry.smali
+ delete mode 100644 smali/com/android/camera/features/mode/cinematic/CinematicModuleEntry.smali
+
+diff --git a/smali/Z0/a.smali b/smali/Z0/a.smali
+index d5e1f16f..b05c109a 100644
+--- a/smali/Z0/a.smali
++++ b/smali/Z0/a.smali
+@@ -31,7 +31,7 @@
+ 
+ # direct methods
+ .method static constructor <clinit>()V
+-    .locals 37
++    .locals 35
+ 
+     const-class v0, Lcom/android/camera/features/mode/capture/CaptureModuleEntry;
+ 
+@@ -89,25 +89,21 @@
+ 
+     const-class v27, Lcom/android/camera/features/mode/cosmeticmirror/CosmeticMirrorModuleEntry;
+ 
+-    const-class v28, Lcom/android/camera/features/mode/cinemaster/CinemasterModuleEntry;
++    const-class v28, Lcom/android/camera/features/mode/street/StreetModuleEntry;
+ 
+-    const-class v29, Lcom/android/camera/features/mode/street/StreetModuleEntry;
++    const-class v29, Lcom/android/camera/features/mode/equipstreet/EquipStreetModuleEntry;
+ 
+-    const-class v30, Lcom/android/camera/features/mode/equipstreet/EquipStreetModuleEntry;
++    const-class v30, Lcom/android/camera/features/mode/polaroid/PolaroidModuleEntry;
+ 
+-    const-class v31, Lcom/android/camera/features/mode/cinematic/CinematicModuleEntry;
++    const-class v31, Lcom/android/camera/features/mode/shothelper/FriendModuleEntry;
+ 
+-    const-class v32, Lcom/android/camera/features/mode/polaroid/PolaroidModuleEntry;
++    const-class v32, Lcom/android/camera/features/mode/more/MoreModuleEntry;
+ 
+-    const-class v33, Lcom/android/camera/features/mode/shothelper/FriendModuleEntry;
++    const-class v33, Lcom/android/camera/features/mode/more/vlog/MoreVVModuleEntry;
+ 
+-    const-class v34, Lcom/android/camera/features/mode/more/MoreModuleEntry;
++    const-class v34, Lcom/android/camera/features/mode/more/uninstall/MoreUnInstallModuleEntry;
+ 
+-    const-class v35, Lcom/android/camera/features/mode/more/vlog/MoreVVModuleEntry;
+-
+-    const-class v36, Lcom/android/camera/features/mode/more/uninstall/MoreUnInstallModuleEntry;
+-
+-    filled-new-array/range {v0 .. v36}, [Ljava/lang/Class;
++    filled-new-array/range {v0 .. v34}, [Ljava/lang/Class;
+ 
+     move-result-object v0
+ 
+@@ -258,7 +254,7 @@
+     move v4, v3
+ 
+     :goto_0
+-    const/16 v5, 0x25
++    const/16 v5, 0x23
+ 
+     if-ge v4, v5, :cond_1
+ 
+diff --git a/smali/com/android/camera/data/data/q.smali b/smali/com/android/camera/data/data/q.smali
+index cb20b634..228c4aa0 100644
+--- a/smali/com/android/camera/data/data/q.smali
++++ b/smali/com/android/camera/data/data/q.smali
+@@ -206,9 +206,7 @@
+ 
+     :cond_6
+     :goto_0
+-    invoke-virtual {v2}, Ldevice_common;->O1()Z
+-
+-    move-result v3
++    const/4 v3, 0x0
+ 
+     if-eqz v3, :cond_7
+ 
+diff --git a/smali/com/android/camera/description/FragmentParameterDescription.smali b/smali/com/android/camera/description/FragmentParameterDescription.smali
+index e7d4e1ee..05c183d0 100644
+--- a/smali/com/android/camera/description/FragmentParameterDescription.smali
++++ b/smali/com/android/camera/description/FragmentParameterDescription.smali
+@@ -1311,9 +1311,7 @@
+ 
+     iget-object v1, v1, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v1}, Ldevice_common;->M1()Z
+-
+-    move-result v1
++    const/4 v1, 0x0
+ 
+     if-eqz v1, :cond_14
+ 
+diff --git a/smali/com/android/camera/features/mode/cinemaster/CinemasterModuleEntry.smali b/smali/com/android/camera/features/mode/cinemaster/CinemasterModuleEntry.smali
+deleted file mode 100644
+index f7f94a34..00000000
+--- a/smali/com/android/camera/features/mode/cinemaster/CinemasterModuleEntry.smali
++++ /dev/null
+@@ -1,149 +0,0 @@
+-.class public Lcom/android/camera/features/mode/cinemaster/CinemasterModuleEntry;
+-.super Lcom/android/camera/module/entry/BaseModuleEntry;
+-.source "SourceFile"
+-
+-
+-# direct methods
+-.method public constructor <init>(Landroid/content/Context;)V
+-    .locals 0
+-
+-    invoke-direct {p0, p1}, Lcom/android/camera/module/entry/BaseModuleEntry;-><init>(Landroid/content/Context;)V
+-
+-    return-void
+-.end method
+-
+-
+-# virtual methods
+-.method public getEntryName()Ljava/lang/String;
+-    .locals 0
+-    .annotation build Lcom/android/camera/jacoco/JacocoForceIgnore;
+-    .end annotation
+-
+-    const-class p0, Lcom/android/camera/features/mode/cinemaster/CinemasterModuleEntry;
+-
+-    invoke-virtual {p0}, Ljava/lang/Class;->getName()Ljava/lang/String;
+-
+-    move-result-object p0
+-
+-    return-object p0
+-.end method
+-
+-.method public getModeItem()Ln2/a;
+-    .locals 4
+-
+-    const v0, 0x7f080bf0
+-
+-    const/4 v1, -0x1
+-
+-    const v2, 0x7f08050a
+-
+-    const v3, 0x7f080c01
+-
+-    filled-new-array {v2, v3, v0, v1}, [I
+-
+-    move-result-object v0
+-
+-    const v1, 0x7f1403c7
+-
+-    invoke-virtual {p0, v0, v1}, Lcom/android/camera/module/entry/BaseModuleEntry;->createComponentDataItem([II)Lcom/android/camera/data/data/d;
+-
+-    move-result-object p0
+-
+-    new-instance v0, Ln2/a;
+-
+-    invoke-direct {v0}, Ljava/lang/Object;-><init>()V
+-
+-    iput-object p0, v0, Ln2/a;->a:Lcom/android/camera/data/data/d;
+-
+-    const/4 p0, 0x0
+-
+-    iput-boolean p0, v0, Ln2/a;->b:Z
+-
+-    return-object v0
+-.end method
+-
+-.method public getModeUI()Lb1/r;
+-    .locals 1
+-
+-    new-instance v0, Ld1/a;
+-
+-    iget-object p0, p0, Lcom/android/camera/module/entry/BaseModuleEntry;->mContext:Landroid/content/Context;
+-
+-    invoke-direct {v0, p0}, Lb1/c;-><init>(Landroid/content/Context;)V
+-
+-    return-object v0
+-.end method
+-
+-.method public getModule()Lcom/android/camera/module/U;
+-    .locals 0
+-
+-    new-instance p0, Lcom/android/camera/features/mode/cinemaster/CinemasterModule;
+-
+-    invoke-direct {p0}, Lcom/android/camera/features/mode/cinemaster/CinemasterModule;-><init>()V
+-
+-    return-object p0
+-.end method
+-
+-.method public getModuleDevice()Lb1/s;
+-    .locals 1
+-
+-    new-instance p0, Ld1/b;
+-
+-    const/4 v0, 0x1
+-
+-    invoke-direct {p0, v0}, Lb1/a;-><init>(I)V
+-
+-    return-object p0
+-.end method
+-
+-.method public getModuleId()I
+-    .locals 0
+-
+-    const/16 p0, 0xa4
+-
+-    return p0
+-.end method
+-
+-.method public getSupportIntentType()[I
+-    .locals 0
+-
+-    const/4 p0, 0x0
+-
+-    filled-new-array {p0}, [I
+-
+-    move-result-object p0
+-
+-    return-object p0
+-.end method
+-
+-.method public support()Z
+-    .locals 1
+-
+-    sget-boolean p0, LG6/c;->i:Z
+-
+-    sget-object p0, LG6/c$b;->a:LG6/c;
+-
+-    iget-object v0, p0, LG6/c;->e:Ldevice_common;
+-
+-    invoke-virtual {v0}, Ldevice_common;->M1()Z
+-
+-    move-result v0
+-
+-    if-eqz v0, :cond_0
+-
+-    invoke-virtual {p0}, LG6/c;->q1()Z
+-
+-    move-result p0
+-
+-    if-nez p0, :cond_0
+-
+-    const/4 p0, 0x1
+-
+-    goto :goto_0
+-
+-    :cond_0
+-    const/4 p0, 0x0
+-
+-    :goto_0
+-    return p0
+-.end method
+diff --git a/smali/com/android/camera/features/mode/cinematic/CinematicModuleEntry.smali b/smali/com/android/camera/features/mode/cinematic/CinematicModuleEntry.smali
+deleted file mode 100644
+index 4160b4ed..00000000
+--- a/smali/com/android/camera/features/mode/cinematic/CinematicModuleEntry.smali
++++ /dev/null
+@@ -1,121 +0,0 @@
+-.class public Lcom/android/camera/features/mode/cinematic/CinematicModuleEntry;
+-.super Lcom/android/camera/module/entry/BaseModuleEntry;
+-.source "SourceFile"
+-
+-
+-# direct methods
+-.method public constructor <init>(Landroid/content/Context;)V
+-    .locals 0
+-
+-    invoke-direct {p0, p1}, Lcom/android/camera/module/entry/BaseModuleEntry;-><init>(Landroid/content/Context;)V
+-
+-    return-void
+-.end method
+-
+-
+-# virtual methods
+-.method public getEntryName()Ljava/lang/String;
+-    .locals 0
+-    .annotation build Lcom/android/camera/jacoco/JacocoForceIgnore;
+-    .end annotation
+-
+-    const-class p0, Lcom/android/camera/features/mode/cinematic/CinematicModuleEntry;
+-
+-    invoke-virtual {p0}, Ljava/lang/Class;->getName()Ljava/lang/String;
+-
+-    move-result-object p0
+-
+-    return-object p0
+-.end method
+-
+-.method public getModeItem()Ln2/a;
+-    .locals 4
+-
+-    const v0, 0x7f080bf0
+-
+-    const/4 v1, -0x1
+-
+-    const v2, 0x7f080502
+-
+-    const v3, 0x7f080be7
+-
+-    filled-new-array {v2, v3, v0, v1}, [I
+-
+-    move-result-object v0
+-
+-    const v1, 0x7f14093d
+-
+-    invoke-virtual {p0, v0, v1}, Lcom/android/camera/module/entry/BaseModuleEntry;->createComponentDataItem([II)Lcom/android/camera/data/data/d;
+-
+-    move-result-object p0
+-
+-    new-instance v0, Ln2/a;
+-
+-    invoke-direct {v0}, Ljava/lang/Object;-><init>()V
+-
+-    iput-object p0, v0, Ln2/a;->a:Lcom/android/camera/data/data/d;
+-
+-    const/4 p0, 0x0
+-
+-    iput-boolean p0, v0, Ln2/a;->b:Z
+-
+-    return-object v0
+-.end method
+-
+-.method public getModeUI()Lb1/r;
+-    .locals 1
+-
+-    new-instance v0, Lcom/android/camera/features/mode/cinematic/a;
+-
+-    iget-object p0, p0, Lcom/android/camera/module/entry/BaseModuleEntry;->mContext:Landroid/content/Context;
+-
+-    invoke-direct {v0, p0}, Lb1/c;-><init>(Landroid/content/Context;)V
+-
+-    return-object v0
+-.end method
+-
+-.method public getModule()Lcom/android/camera/module/U;
+-    .locals 0
+-
+-    new-instance p0, Lcom/android/camera/features/mode/cinematic/CinematicModule;
+-
+-    invoke-direct {p0}, Lcom/android/camera/features/mode/cinematic/CinematicModule;-><init>()V
+-
+-    return-object p0
+-.end method
+-
+-.method public getModuleDevice()Lb1/s;
+-    .locals 1
+-
+-    new-instance p0, Lcom/android/camera/features/mode/cinematic/e;
+-
+-    const/4 v0, 0x1
+-
+-    invoke-direct {p0, v0}, Lb1/a;-><init>(I)V
+-
+-    return-object p0
+-.end method
+-
+-.method public getModuleId()I
+-    .locals 0
+-
+-    const/16 p0, 0xe3
+-
+-    return p0
+-.end method
+-
+-.method public support()Z
+-    .locals 0
+-
+-    sget-boolean p0, LG6/c;->i:Z
+-
+-    sget-object p0, LG6/c$b;->a:LG6/c;
+-
+-    iget-object p0, p0, LG6/c;->e:Ldevice_common;
+-
+-    invoke-virtual {p0}, Ldevice_common;->O1()Z
+-
+-    move-result p0
+-
+-    return p0
+-.end method
+diff --git a/smali/com/android/camera/features/mode/pro/rec/a.smali b/smali/com/android/camera/features/mode/pro/rec/a.smali
+index 5d754a42..d0096ed8 100644
+--- a/smali/com/android/camera/features/mode/pro/rec/a.smali
++++ b/smali/com/android/camera/features/mode/pro/rec/a.smali
+@@ -368,9 +368,7 @@
+     :cond_1
+     iget-object p0, p0, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {p0}, Ldevice_common;->M1()Z
+-
+-    move-result p0
++    const/16 p0, 0x0
+ 
+     if-eqz p0, :cond_2
+ 
+diff --git a/smali/com/android/camera/guide/FragmentNewBieGuide.smali b/smali/com/android/camera/guide/FragmentNewBieGuide.smali
+index dab0b0e8..a1720ac5 100644
+--- a/smali/com/android/camera/guide/FragmentNewBieGuide.smali
++++ b/smali/com/android/camera/guide/FragmentNewBieGuide.smali
+@@ -2291,9 +2291,7 @@
+     invoke-virtual {v0, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+ 
+     :cond_7
+-    invoke-virtual {v3}, Ldevice_common;->M1()Z
+-
+-    move-result v2
++    const/4 v2, 0x0
+ 
+     if-eqz v2, :cond_8
+ 
+diff --git a/smali/d1/a.smali b/smali/d1/a.smali
+index 73e1c7ef..32b5ca99 100644
+--- a/smali/d1/a.smali
++++ b/smali/d1/a.smali
+@@ -170,9 +170,7 @@
+ 
+     iget-object v3, p0, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v3}, Ldevice_common;->M1()Z
+-
+-    move-result v3
++    const/4 v3, 0x0
+ 
+     if-eqz v3, :cond_8
+ 
+diff --git a/smali/e0/q.smali b/smali/e0/q.smali
+index df64d270..e0f684ec 100644
+--- a/smali/e0/q.smali
++++ b/smali/e0/q.smali
+@@ -752,11 +752,6 @@
+ 
+     goto :goto_1
+ 
+-    :pswitch_5
+-    const/16 p0, 0xe3
+-
+-    goto :goto_1
+-
+     :pswitch_6
+     const/16 p0, 0xa2
+ 
+@@ -813,11 +808,6 @@
+ 
+     goto :goto_1
+ 
+-    :pswitch_e
+-    const/16 p0, 0xa4
+-
+-    goto :goto_1
+-
+     :pswitch_f
+     const/16 p0, 0xd6
+ 
+@@ -922,7 +912,7 @@
+         :pswitch_11
+         :pswitch_10
+         :pswitch_f
+-        :pswitch_e
++        :pswitch_11
+         :pswitch_d
+         :pswitch_c
+         :pswitch_b
+@@ -931,7 +921,7 @@
+         :pswitch_8
+         :pswitch_7
+         :pswitch_6
+-        :pswitch_5
++        :pswitch_11
+         :pswitch_4
+         :pswitch_11
+         :pswitch_3
+diff --git a/smali_classes2/com/android/camera/module/video/FastMotionModule.smali b/smali_classes2/com/android/camera/module/video/FastMotionModule.smali
+index 308ce7fc..7fd1e997 100644
+--- a/smali_classes2/com/android/camera/module/video/FastMotionModule.smali
++++ b/smali_classes2/com/android/camera/module/video/FastMotionModule.smali
+@@ -1224,9 +1224,7 @@
+     :cond_0
+     iget-object v1, v0, LG6/c;->e:Ldevice_common;
+ 
+-    invoke-virtual {v1}, Ldevice_common;->M1()Z
+-
+-    move-result v1
++    const/4 v1, 0x0
+ 
+     if-eqz v1, :cond_1
+ 
+diff --git a/smali_classes3/G6/c.smali b/smali_classes3/G6/c.smali
+index 25885f14..a61b3cfb 100644
+--- a/smali_classes3/G6/c.smali
++++ b/smali_classes3/G6/c.smali
+@@ -3828,9 +3828,7 @@
+ 
+     if-eqz v0, :cond_0
+ 
+-    invoke-virtual {p0}, Ldevice_common;->M1()Z
+-
+-    move-result v0
++    const/4 v0, 0x0
+ 
+     if-eqz v0, :cond_0
+ 
+@@ -3843,9 +3841,7 @@
+ 
+     if-eqz v0, :cond_1
+ 
+-    invoke-virtual {p0}, Ldevice_common;->M1()Z
+-
+-    move-result p0
++    const/16 p0, 0x0
+ 
+     if-eqz p0, :cond_1
+ 
+-- 
+2.53.0
+

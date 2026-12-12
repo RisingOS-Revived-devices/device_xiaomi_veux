@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Arian <arian.kulmer@web.de>
+Date: Fri, 4 Dec 2026 12:00:00 +0300
+Subject: [PATCH] Start gallery as a new task
+
+When launched from lockscreen user will have to unlock for the gallery to be opened, then the gallery is living in the camera process which is wrong.
+Let it create a new task for it.
+
+Ported to 6.2.000360.1: the plain gallery launch is inlined in
+Camera.smali (the "gotoGallery: no gallery" catch block).
+---
+ smali/com/android/camera/Camera.smali | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/smali/com/android/camera/Camera.smali b/smali/com/android/camera/Camera.smali
+index d51297b1d053ed47be80167809a7636905b83e78..41922028043a3cb61537a81786aea65412112c88 100644
+--- a/smali/com/android/camera/Camera.smali
++++ b/smali/com/android/camera/Camera.smali
+@@ -3852,6 +3852,11 @@
+ 
+     invoke-virtual {p0, p1}, Landroid/content/Intent;->addCategory(Ljava/lang/String;)Landroid/content/Intent;
+ 
++    # FLAG_ACTIVITY_NEW_TASK
++    const/high16 p1, 0x10000000
++
++    invoke-virtual {p0, p1}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
++
+     invoke-virtual {v2, p0}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
+ 
+     invoke-static {v2}, LP5/h;->a(Landroid/app/Activity;)V
+-- 
+2.53.0
+

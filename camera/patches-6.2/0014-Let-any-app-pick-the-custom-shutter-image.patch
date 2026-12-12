@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: acerhizmq <acerhizm@protonmail.com>
+Date: Fri, 4 Dec 2026 12:00:00 +0300
+Subject: [PATCH] Let any app pick the custom shutter image
+
+New in 6.2: the custom shutter style screen (ShutterStyleFragment /
+CustomShutterAdapter) picks its image with ACTION_GET_CONTENT image/*
+pinned to com.miui.gallery. Without MIUI Gallery this always lands in
+the "miui gallery was not found" catch. Drop the package so the system
+picker (DocumentsUI / Photos) answers; the result URI is handed to the
+app's own ImageCropActivity unchanged.
+---
+ .../com/android/camera/shutterstyle/CustomShutterAdapter.smali      | 4 ----
+ 1 file changed, 4 deletions(-)
+
+diff --git a/smali_classes2/com/android/camera/shutterstyle/CustomShutterAdapter.smali b/smali_classes2/com/android/camera/shutterstyle/CustomShutterAdapter.smali
+index 726fba3dac9cd1f570dc28a9dc7235cb43ec324f..d14a723834d449701fd22852da7751d5397637dd 100644
+--- a/smali_classes2/com/android/camera/shutterstyle/CustomShutterAdapter.smali
++++ b/smali_classes2/com/android/camera/shutterstyle/CustomShutterAdapter.smali
+@@ -793,10 +793,6 @@
+ 
+     invoke-virtual {p0, p1, v0}, Landroid/content/Intent;->putExtra(Ljava/lang/String;I)Landroid/content/Intent;
+ 
+-    const-string p1, "com.miui.gallery"
+-
+-    invoke-virtual {p0, p1}, Landroid/content/Intent;->setPackage(Ljava/lang/String;)Landroid/content/Intent;
+-
+     const/16 p1, 0x6e
+ 
+     invoke-virtual {v4, p0, p1}, Landroidx/fragment/app/Fragment;->startActivityForResult(Landroid/content/Intent;I)V
+-- 
+2.53.0
+
