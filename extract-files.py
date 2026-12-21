@@ -132,7 +132,9 @@ blob_fixups: blob_fixups_user_type = {
     'vendor/lib64/libgoodixhwfingerprint.so': blob_fixup()
         .replace_needed('libvendor.goodix.hardware.biometrics.fingerprint@2.1.so', 'vendor.goodix.hardware.biometrics.fingerprint@2.1.so'),
     'vendor/lib64/libqcrilNr.so': blob_fixup()
-        .replace_needed('ro.ril.oem', ''),
+        .replace_needed('ro.ril.oem', '')
+        .replace_needed('persist.radio.factory_', '')
+        .replace_needed('gsm.serial', ''),
     ('vendor/lib64/libwvhidl.so', 'vendor/lib64/mediadrm/libwvdrmengine.so'): blob_fixup()
         .add_needed('libcrypto_shim.so'),
 }  # fmt: skip
